@@ -1,0 +1,107 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../provider/brand_provider.dart';
+import '../provider/inventory_provider.dart';
+
+class brandScreen extends StatelessWidget {
+  const brandScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    //Goi load du lieu khi man hinh hien thi
+    Future.microtask(() => context.read<BrandProvider>().loadBrands());
+    
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Quản lý Thương hiệu'),
+      ),
+      body: Consumer<BrandProvider>(
+        builder: (context, brandProvider, child) {
+          if(brandProvider.brands.isEmpty){
+            return const Center(child: Text('Chưa có thương hiệu nào'));
+          }
+
+          return GridView.builder(
+            padding: const EdgeInsets.all(10),
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2, //chia 2 cot
+              childAspectRatio: 1.2,
+              crossAxisSpacing: 10,
+              mainAxisSpacing: 10,
+            ),
+            itemCount: brandProvider.brands.length,
+            itemBuilder: (context, index) {
+              final brand = brandProvider.brands[index];
+              return InkWell(
+                onTap: () {
+                  //Logic: loc linh kien theo hang va quay ve trang inventory
+                  //Hoac mo mot man hinh danh sach rieng theo hang do
+
+                },
+                child: Card(
+                  elevation: 3,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      CircleAvatar(
+                        backgroundColor: Colors.blue.shade100,
+                        child: Text(
+                        brand.name[0].toUpperCase()),
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        brand.name,
+                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      ), 
+                      //Dem so luong linh kien thuoc hang nay va hien thi ben canh
+                      const SizedBox(height: 5),
+                      Text(
+                        '${context.watch<InventoryProvider>().products.where((p) => p.brandId == brand.id).length} sản phẩm',
+                        style: const TextStyle(color: Colors.grey),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          );
+        },
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () => _showAddBrandDialog(context),
+        child:  const Icon(Icons.add_business)
+      ),
+    );
+  }
+
+  void _showAddBrandDialog(BuildContext context) {
+    final TextEditingController _controller = TextEditingController();
+
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Thêm hãng mới'),
+        content: TextField(
+          controller: _controller,
+          decoration: const InputDecoration(hintText: 'Tên hãng(VD: ASUS, MSI, Gigabyte...)'),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Hủy'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              final name = _controller.text.trim();
+              if(name.isNotEmpty){
+                context.read<BrandProvider>().addBrand(name);
+                Navigator.pop(context);
+              }
+            },
+            child: const Text('Thêm'),
+          ),
+        ],
+      )
+    );
+  }
+}

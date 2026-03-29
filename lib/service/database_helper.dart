@@ -1,6 +1,7 @@
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
-import '../model/component.dart';
+import '../model/product_model.dart';
+import '../model/brand_model.dart';
 
 class DatabaseHelper {
   static final DatabaseHelper instance = DatabaseHelper._init();
@@ -10,36 +11,95 @@ class DatabaseHelper {
 
   Future<Database> get database async {
     if (_database != null) return _database!;
-    _database = await _initDB('electronic.db');
+    _database = await _initDB('computer_inventory.db');
     return _database!;
   }
 
   Future<Database> _initDB(String filePath) async {
-      final dbPath = await getDatabasesPath();
-      final path = join(dbPath, filePath);
+    final dbPath = await getDatabasesPath();
+    final path = join(dbPath, filePath);
 
-      return await openDatabase(path, version: 1, onCreate: _createDB);
+    return await openDatabase(
+      path,
+      version: 1,
+      onCreate: _createDB,
+      // Hỗ trợ khóa ngoại (Foreign Key) để ràng buộc Brand và Product
+      onConfigure: (db) async => await db.execute('PRAGMA foreign_keys = ON'),
+    );
   }
 
   Future _createDB(Database db, int version) async {
     await db.execute('''
-      CREATE TABLE components (
+      CREATE TABLE brands(
         id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL UNIQUE
+      )
+    ''');
+
+    await db.execute('''
+      CREATE TABLE products(
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        brand_id INTEGER NOT NULL,
         name TEXT NOT NULL,
-        quantity INTEGER NOT NULL,
-        catagory TEXT NOT NULL
+        serial_number TEXT NOT NULL,
+        price REAL NOT NULL
+        FOREIGN KEY (brand_id) REFERENCES brands(id) ON DELETE CASCADE
       )
     ''');
   }
 
-  Future<int> create(Component component) async {
+  Future<int> createBrand(Brand brand) async {
     final db = await instance.database;
-    return await db.insert('components', component.toMap());
+    return await db.insert('brands', {'name': brand.name});
   }
 
-  Future<List<Component>> readAllComponents() async {
+  Future<List<Brand>> readAllBrands() async {
     final db = await instance.database;
-    final result = await db.query('components');
-    return result.map((json) => Component.fromMap(json)).toList();
+    final result = await db.query('brands', orderBy: 'name ASC');
+    return result.map((json) => Brand(id: json['id'] as int, name: json['name'] as String)).toList();
+  }
+
+  //---<Product Methods>---
+
+  Future<int> createProduct(Product product) async {
+    final db = await instance.database;
+    return await db.insert('products', {
+      'brand_id': product.brandId,
+      'name': product.name,
+      'serial_number': product.serialNumber,
+      'price': product.price,
+    });
+  }
+
+  //Ham xoa product theo id
+  Future<int> deleteProduct(int id) async {
+    final db = await instance.database;
+    return await db.delete('products', where: 'id = ?', whereArgs: [id]);
+  }
+
+  Future<List<Product>> readAllProducts() async {
+    final db = await instance.database;
+    final result = await db.rawQuery('''
+      SELECT p.id, p.brand_id, b.name AS brand_name, p.name, p.serial_number, p.price
+      FROM products p
+      LEFT JOIN brands b ON p.brand_id = b.id
+      ORDER BY p.name ASC
+    ''');
+
+    return result.map((json) =>Product.fromMap(json)).toList();
+  }
+
+  Future<Product?> getProductsBySerialNumber(String sn) async {
+    final db = await instance.database;
+    final maps = await db.query(
+      'products',
+      where: 'serial_number = ?',
+      whereArgs: [sn],
+    );
+    if(maps.isNotEmpty){
+      return Product.fromMap(maps.first);
+    } else {
+      throw Exception('Sản phẩm với mã $sn không tồn tại');
+    }
   }
 }
