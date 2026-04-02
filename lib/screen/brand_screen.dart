@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:quan_ly_linh_kien_dien_tu_flutter/screen/product_by_brand_screen.dart';
 import '../provider/brand_provider.dart';
 import '../provider/inventory_provider.dart';
 
@@ -18,6 +19,8 @@ class brandScreen extends StatelessWidget {
       body: Consumer<BrandProvider>(
         builder: (context, brandProvider, child) {
           if(brandProvider.brands.isEmpty){
+            Icon(Icons.add_business_outlined, size: 80, color: Colors.grey);
+            SizedBox(height: 16);
             return const Center(child: Text('Chưa có thương hiệu nào'));
           }
 
@@ -34,9 +37,12 @@ class brandScreen extends StatelessWidget {
               final brand = brandProvider.brands[index];
               return InkWell(
                 onTap: () {
-                  //Logic: loc linh kien theo hang va quay ve trang inventory
-                  //Hoac mo mot man hinh danh sach rieng theo hang do
-
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => ProductByBrandScreen(brand: brand),
+                    ),
+                  );
                 },
                 child: Card(
                   elevation: 3,
@@ -68,6 +74,7 @@ class brandScreen extends StatelessWidget {
         },
       ),
       floatingActionButton: FloatingActionButton(
+        heroTag: "btn_brands",
         onPressed: () => _showAddBrandDialog(context),
         child:  const Icon(Icons.add_business)
       ),

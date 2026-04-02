@@ -1,8 +1,5 @@
-import 'dart:nativewrappers/_internal/vm/lib/ffi_native_type_patch.dart';
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:quan_ly_linh_kien_dien_tu_flutter/model/brand_model.dart';
 import '../model/product_model.dart';
 import '../provider/brand_provider.dart';
 import '../provider/inventory_provider.dart';
@@ -55,6 +52,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
   Widget build(BuildContext context) {
 
     final brandProvider = context.watch<BrandProvider>();
+    print("Đang dựng AddProductScreen với ${brandProvider.brands.length} brands");
 
     return Scaffold(
       appBar: AppBar(title: Text("Thêm Linh Kiện Mới")),

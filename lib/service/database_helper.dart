@@ -42,11 +42,11 @@ class DatabaseHelper {
         brand_id INTEGER NOT NULL,
         name TEXT NOT NULL,
         serial_number TEXT NOT NULL,
-        price REAL NOT NULL
+        price REAL NOT NULL,
         FOREIGN KEY (brand_id) REFERENCES brands(id) ON DELETE CASCADE
       )
     ''');
-  }
+  } 
 
   Future<int> createBrand(Brand brand) async {
     final db = await instance.database;

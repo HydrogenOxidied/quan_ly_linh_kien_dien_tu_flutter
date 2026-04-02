@@ -31,11 +31,17 @@ class InventoryProvider extends ChangeNotifier {
     return true; //Tra ve true neu them thanh cong
   }
 
-  Future<void> removeProduct(int id) async {
-    //Xoa san pham trong database
-    await DatabaseHelper.instance.deleteProduct(id);
-    _products.removeWhere((p) => p.id == id); //Xoa san pham trong danh sach
-    notifyListeners(); //Bao cho screen ve lai danh sach
+  Future<bool> removeProduct(int id) async {
+    try {
+      //Xoa san pham trong database
+      await DatabaseHelper.instance.deleteProduct(id);
+      _products.removeWhere((p) => p.id == id); //Xoa san pham trong danh sach
+      notifyListeners(); //Bao cho screen ve lai danh sach
+      return true;
+    } catch (e) {
+      print("Lỗi xóa sản phẩm: $e");
+      return false;
+    }
   }
 
   double get totalValue {

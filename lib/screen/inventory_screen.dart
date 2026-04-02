@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:quan_ly_linh_kien_dien_tu_flutter/screen/brand_screen.dart';
+import '../provider/brand_provider.dart';
+import '../screen/product_detail_screen.dart';
 import '../provider/inventory_provider.dart';
 import 'add_product_screen.dart';
+import '../widget/productTile.dart';
+import 'product_detail_screen.dart';
 
 class InventoryScreen extends StatefulWidget {
   const InventoryScreen({super.key});
@@ -41,15 +46,38 @@ class _InventoryScreenState extends State<InventoryScreen> {
       
       //nut them linh kien moi
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: "btn_inventory",
         onPressed: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (context) => const AddProductScreen()),
-          );
+          final brandProvider = context.read<BrandProvider>();
+  
+          if (brandProvider.brands.isEmpty) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: const Text('Bạn cần thêm Thương hiệu trước khi nhập hàng!'),
+                backgroundColor: Colors.orangeAccent,
+                action: SnackBarAction(
+                  label: 'THÊM NGAY',
+                  textColor: Colors.white,
+                  onPressed: () {
+                    //Dua sang man hinh them Hang neu chua co hang nao trong he thong
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (context) => const brandScreen()),
+                    );
+                  },
+                ), 
+              ),
+            );
+          } else {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => const AddProductScreen()),
+            );
+          }
         },
         label: const Text('Nhập hàng'),
         icon: const Icon(Icons.add),
-      )
+      ),
     );
   }
 
@@ -61,59 +89,27 @@ class _InventoryScreenState extends State<InventoryScreen> {
           Icon(Icons.inventory_2_outlined, size: 80, color: Colors.grey),
           SizedBox(height: 16),
           Text('Chưa có linh kiện nào trong kho', style: TextStyle(fontSize: 18, color: Colors.grey)),
-          SizedBox(height: 16),
-          Text('Chua co san pham nao trong kho', style: TextStyle(fontSize: 18, color: Colors.grey)),
         ],
       ),
     );
   }
   //giao dien hien thi danh sach dang list 
   Widget _buildProductList(InventoryProvider provider) {
-    return ListView.separated(
-      padding: const EdgeInsets.all(12),
+    return ListView.builder(
       itemCount: provider.products.length,
-      separatorBuilder: (context, index) => const SizedBox(height: 8),
       itemBuilder: (context, index) {
-        final product = provider.products[index];
-        return Card(
-          elevation: 2,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          child: ListTile(
-            contentPadding: const EdgeInsets.all(8),
-            leading: Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: Colors.blue.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(8),
+        return ProductTile(
+          product: provider.products[index],
+          onTap: () {
+            //chuyen sang man hinh chi tiet khi bam vao 1 linh kien
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => ProductDetailScreen(product: provider.products[index]),
               ),
-              child: const Icon(Icons.memory, color: Colors.blue),
-            ),
-            title: Text(product.name,
-            style: const TextStyle(fontWeight: FontWeight.bold),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            ),
-            subtitle: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Hãng : ${product.brandName ?? 'N/A'}', style: const TextStyle(color: Colors.blueGrey)),
-                Text('SN: ${product.serialNumber}', style: const TextStyle(fontStyle: FontStyle.italic)),
-              ],
-            ),
-            trailing: Text(
-              '${product.price.toStringAsFixed(0)} đ',
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: Colors.green
-              ),
-            ),
-            onTap: () {
-              //Xem chi tiet san pham, hoac sua san pham
-
-            },
-          ),
-        );
+            );
+          },
+        );  
       },
     );
   }
