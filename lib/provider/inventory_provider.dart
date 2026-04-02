@@ -21,14 +21,34 @@ class InventoryProvider extends ChangeNotifier {
     notifyListeners(); //Bao cho screen ve lai danh sach
   }
 
-  Future<bool> addProduct(Product product) async {
-    //Kiem tra xem serial number da ton tai chua
-    bool exists = _products.any((p) => p.serialNumber == product.serialNumber);
-    if (exists) return false; //Tra ve false neu da ton tai
+  Future<bool> addProduct(Product product, String brandName) async {
+    // 1. Lưu xuống DB, lấy về ID thực tế
+    final newId = await DatabaseHelper.instance.insertProduct(product);
+  
+    // 2. Tạo một đối tượng mới có ID xịn từ DB
+    final productWithId = Product(
+      id: newId, // Gán ID vừa nhận được vào đây
+      iconCode: product.iconCode,
+      brandId: product.brandId,
+      brandName: brandName,
+      name: product.name,
+      serialNumber: product.serialNumber,
+      price: product.price,
+    );
 
-    await DatabaseHelper.instance.createProduct(product);
-    await fetchInventory(); //Tai lai danh sach sau khi them
-    return true; //Tra ve true neu them thanh cong
+    // 3. Thêm vào danh sách hiển thị
+    _products.add(productWithId);
+    notifyListeners();
+    return true;
+  }
+
+  Future<void> updateProduct(Product product) async {
+    await DatabaseHelper.instance.updateProduct(product);
+    int index = _products.indexWhere((p) => p.id == product.id);
+    if(index != -1) {
+      _products[index] = product;
+      notifyListeners();
+    }
   }
 
   Future<bool> removeProduct(int id) async {
