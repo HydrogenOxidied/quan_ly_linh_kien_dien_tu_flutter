@@ -6,7 +6,7 @@ import '../screen/product_detail_screen.dart';
 import '../provider/inventory_provider.dart';
 import 'add_product_screen.dart';
 import '../widget/productTile.dart';
-import 'product_detail_screen.dart';
+
 
 class InventoryScreen extends StatefulWidget {
   const InventoryScreen({super.key});
