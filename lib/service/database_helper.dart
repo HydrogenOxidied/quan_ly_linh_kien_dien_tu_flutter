@@ -39,6 +39,7 @@ class DatabaseHelper {
     await db.execute('''
       CREATE TABLE products(
         id INTEGER PRIMARY KEY AUTOINCREMENT,
+        icon_code INTERGER NOT NULL DEFAULT 0xe3ef,
         brand_id INTEGER NOT NULL,
         name TEXT NOT NULL,
         serial_number TEXT NOT NULL,
@@ -61,9 +62,16 @@ class DatabaseHelper {
 
   //---<Product Methods>---
 
-  Future<int> createProduct(Product product) async {
+  Future<int> insertProduct(Product product) async {
     final db = await instance.database;
-    return await db.insert('products', {
+    //SQL se tu tao id va tra ve gia tri
+    return await db.insert('products',product.toMap());
+  }
+
+  Future<int> updateProduct(Product product) async {
+    final db = await instance.database;
+    return await db.update('products', {
+      'icon_code': product.iconCode,
       'brand_id': product.brandId,
       'name': product.name,
       'serial_number': product.serialNumber,
@@ -80,7 +88,7 @@ class DatabaseHelper {
   Future<List<Product>> readAllProducts() async {
     final db = await instance.database;
     final result = await db.rawQuery('''
-      SELECT p.id, p.brand_id, b.name AS brand_name, p.name, p.serial_number, p.price
+      SELECT p.id, p.icon_code, p.brand_id, b.name AS brand_name, p.name, p.serial_number, p.price
       FROM products p
       LEFT JOIN brands b ON p.brand_id = b.id
       ORDER BY p.name ASC
