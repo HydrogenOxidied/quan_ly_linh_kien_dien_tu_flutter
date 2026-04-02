@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../provider/inventory_provider.dart';
 import '../model/product_model.dart';
+import 'package:intl/intl.dart';
 
 class ProductDetailScreen extends StatelessWidget {
   final Product product;
@@ -37,6 +38,8 @@ class ProductDetailScreen extends StatelessWidget {
 
   @override 
   Widget build(BuildContext context) {
+    //Format cho don vi tien te viet nam
+    final vnCurrency = NumberFormat.currency(locale: 'vi_VN', symbol: 'vnd');
     return Scaffold(
       appBar: AppBar(
         title: Text(product.name),
@@ -64,7 +67,7 @@ class ProductDetailScreen extends StatelessWidget {
             const SizedBox(height: 10),
             Text('Hãng sản xuất: ${product.brandName ?? 'Không rõ'}', style: const TextStyle(fontSize: 16)),
             const SizedBox(height: 10),
-            Text('Giá bán: ${product.price.toStringAsFixed(0)} đ', style: const TextStyle(fontSize: 16, color: Colors.green)),
+            Text('Giá bán: ${vnCurrency.format(product.price)} đ', style: const TextStyle(fontSize: 16, color: Colors.green)),
           ],
         ),
       ),
