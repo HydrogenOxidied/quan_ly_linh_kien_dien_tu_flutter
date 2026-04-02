@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../model/product_model.dart';
+import 'package:intl/intl.dart';
+
 
 class ProductTile extends StatelessWidget {
   final Product product;
@@ -9,6 +11,9 @@ class ProductTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    //Format cho don vi tien te viet nam
+    final vnCurrency = NumberFormat.currency(locale: 'vi_VN', symbol: 'vnd');
+    //The cho cac san pham
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       elevation: 2,
@@ -17,14 +22,11 @@ class ProductTile extends StatelessWidget {
         onTap: onTap,
         contentPadding: const EdgeInsets.all(12),
         //1, Icon dai dien (Co the thay doi theo loai linh kien)
-        leading: Container(
-          width: 50,
-          height: 50,
-          decoration: BoxDecoration(
-            color: Colors.blue.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(8),
+        leading: CircleAvatar(
+          backgroundColor: Colors.blue.withAlpha(10),
+          child: Icon(
+            IconData(product.iconCode, fontFamily:'MaterialIcons'),
           ),
-          child: const Icon(Icons.settings_input_component, color: Colors.blue),
         ),
         //2.ten linh kien
         title: Text(
@@ -53,7 +55,7 @@ class ProductTile extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             Text(
-              '${product.price.toStringAsFixed(0)} đ',
+              vnCurrency.format(product.price),
               style: const TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.bold,
