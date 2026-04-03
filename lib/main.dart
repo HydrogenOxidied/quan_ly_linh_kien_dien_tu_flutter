@@ -15,6 +15,7 @@ void main() {
         ChangeNotifierProvider(create: (_) => BrandProvider()),
       ],
       child: const MaterialApp(
+        debugShowCheckedModeBanner: false,
         home: MainScreen(),
       ),
     )
