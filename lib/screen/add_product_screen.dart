@@ -5,7 +5,9 @@ import '../provider/brand_provider.dart';
 import '../provider/inventory_provider.dart';
 
 class AddProductScreen extends StatefulWidget {
-  const AddProductScreen({super.key});
+  final Product? productToEdit;
+
+  const AddProductScreen({super.key, this.productToEdit});
 
   @override
   State<AddProductScreen> createState() => _AddProductScreenState();
@@ -26,57 +28,78 @@ class _AddProductScreenState extends State<AddProductScreen> {
     super.initState();
     //Load danh sach thuong hieu de hien thi trong dropdown
     Future.microtask(() => context.read<BrandProvider>().loadBrands());
-  }
 
-  void _saveForm() async {
-    if(_formKey.currentState!.validate() && _selectedBrandId != null) {
-     
-      // Tìm tên hãng từ danh sách brand đang hiển thị trên Dropdown
-      final selectedBrand = context.read<BrandProvider>().brands
-        .firstWhere((b) => b.id == _selectedBrandId);
-
-      final newProduct = Product(
-        iconCode: _selectedIconCode,
-        brandId: _selectedBrandId!,
-        name: _nameController.text,
-        serialNumber: _snController.text,
-        price: double.tryParse(_priceController.text) ?? 0.0,
-      );
-
-      //Goi provider ra de luu san pham moi vao SQLite
-      final success = await context.read<InventoryProvider>().addProduct(newProduct, selectedBrand.name);
-      
-      if(success && mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Thêm sản phẩm thành công!'),
-          backgroundColor: Colors.green,
-          ),
-        );
-        Navigator.pop(context);
-      } else if (mounted) {
-        //Thong bao neu luu that bai (trung S/N hoac loi db)
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("Lỗi: Không thể lưu sản phẩm!")),
-        );
-      } else if (_selectedBrandId == null) {
-        //Nhac nho tron hang
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("Vui lòng chọn hãng linh kiện!")),
-        );
-      }
+    //Neu co product truyen vao thi dien du lieu cu len form
+    if(widget.productToEdit != null) {
+      _nameController.text = widget.productToEdit!.name;
+      _selectedIconCode = widget.productToEdit!.iconCode;
+      _snController.text = widget.productToEdit!.serialNumber;
+      _priceController.text = widget.productToEdit!.price.toString();
+      _selectedBrandId = widget.productToEdit!.brandId;
     }
   }
 
-    int _selectedIconCode = Icons.settings_input_component.codePoint;
-    static const List<Map<String, dynamic>> _iconOptions = [
-      {'icon': Icons.settings_input_component, 'label': 'Linh kiện chung'},
-      {'icon': Icons.memory, 'label': 'Bộ nhớ RAM'},
-      {'icon': Icons.developer_board, 'label': 'Mainboard / CPU'},
-      {'icon': Icons.sd_storage, 'label': 'Ổ cứng (SSD/HDD)'},
-      {'icon': Icons.power, 'label': 'Nguồn (PSU)'},
-      {'icon': Icons.monitor, 'label': 'Màn hình'},
-      {'icon': Icons.mouse, 'label': 'Chuột / Phím'},
-    ];
+  void _saveForm() async {
+    if(!_formKey.currentState!.validate()) return;
+     
+    if(_selectedBrandId == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Vui lòng chọn hãng linh kiện!")),
+      );
+      return;//Dung lai neu chua chon hang
+    }
+
+    //Object product (Dung chung cho ca add va update)
+    final newProduct = Product(
+      id: widget.productToEdit!.id, //giu id cu neu la update
+      iconCode: _selectedIconCode,
+      brandId: _selectedBrandId!,
+      name: _nameController.text,
+      serialNumber: _snController.text,
+      price: double.tryParse(_priceController.text) ?? 0.0,
+    );
+
+    bool success = false;
+
+    //Thuc lien luu (Phan biet add va update) 
+    if(widget.productToEdit == null) {
+      //truyen brandName vao
+      final selectedBrand = context.read<BrandProvider>().brands
+        .firstWhere((b) => b.id == _selectedBrandId);
+      success = await context.read<InventoryProvider>().addProduct(newProduct, selectedBrand.name);
+    } else {
+      success = await context.read<InventoryProvider>().updateProduct(newProduct);
+    }
+
+    //Phan hoi ve man hinh nguoi dung (Check succes va mounted)
+    if(!mounted) return;
+
+    if(success) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content:Text(widget.productToEdit == null ? 'Thêm sản phẩm thành công!' : 'Cập nhật sản phẩm thành công!'),
+          backgroundColor: Colors.green,
+        ),
+      );
+      Navigator.pop(context);
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Lỗi: Không thể lưu dữ liệu"), backgroundColor: Colors.red,)
+      );
+    }
+  }
+  
+
+  int _selectedIconCode = Icons.settings_input_component.codePoint;
+  static const List<Map<String, dynamic>> _iconOptions = [
+    {'icon': Icons.settings_input_component, 'label': 'Linh kiện chung'},
+    {'icon': Icons.memory, 'label': 'Bộ nhớ RAM'},
+    {'icon': Icons.developer_board, 'label': 'Mainboard / CPU'},
+    {'icon': Icons.sd_storage, 'label': 'Ổ cứng (SSD/HDD)'},
+    {'icon': Icons.power, 'label': 'Nguồn (PSU)'},
+    {'icon': Icons.monitor, 'label': 'Màn hình'},
+    {'icon': Icons.mouse, 'label': 'Chuột / Phím'},
+  ];
 
   void _showIconPicker() {
     showModalBottomSheet(
@@ -116,7 +139,13 @@ class _AddProductScreenState extends State<AddProductScreen> {
     final brandProvider = context.watch<BrandProvider>();
    
     return Scaffold(
-      appBar: AppBar(title: Text("Thêm Linh Kiện Mới")),
+      appBar: AppBar(
+        // Nếu productToEdit khác null thì hiện "Cập nhật", ngược lại hiện "Thêm"
+        title: Text(widget.productToEdit == null 
+          ? 'Thêm linh kiện mới' 
+          : 'Cập nhật linh kiện'),
+      centerTitle: true,
+      ),
       body: Padding(
         padding: EdgeInsets.all(16),
         child: Form(
