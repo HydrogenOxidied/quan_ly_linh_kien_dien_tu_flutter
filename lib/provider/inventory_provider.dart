@@ -42,12 +42,20 @@ class InventoryProvider extends ChangeNotifier {
     return true;
   }
 
-  Future<void> updateProduct(Product product) async {
-    await DatabaseHelper.instance.updateProduct(product);
-    int index = _products.indexWhere((p) => p.id == product.id);
-    if(index != -1) {
-      _products[index] = product;
-      notifyListeners();
+  Future<bool> updateProduct(Product product) async {
+    try {
+      //cap nhat duoi database
+      await DatabaseHelper.instance.updateProduct(product);
+
+      //Cap nhat tren danh sach hien thi
+      final index = _products.indexWhere((p) => p.id == product.id);
+      if(index != -1) {
+        _products[index] = product;
+        notifyListeners();
+      }
+      return true;
+    } catch (e) {
+      return false;
     }
   }
 
