@@ -15,10 +15,15 @@ class InventoryProvider extends ChangeNotifier {
     _isLoading = true;
     notifyListeners(); //Bao cho hien spinner loading
     
-    _products = await DatabaseHelper.instance.readAllProducts();
-   
-    _isLoading = false;
-    notifyListeners(); //Bao cho screen ve lai danh sach
+    try {
+      _products = await DatabaseHelper.instance.readAllProducts();
+    } catch (e) {
+      debugPrint("Lỗi tải kho hang: $e");
+    } finally {
+      //Tat loading du thanh cong load hay khong
+      _isLoading = false;
+      notifyListeners();
+    }
   }
 
   Future<bool> addProduct(Product product, String brandName) async {
@@ -45,16 +50,18 @@ class InventoryProvider extends ChangeNotifier {
   Future<bool> updateProduct(Product product) async {
     try {
       //cap nhat duoi database
-      await DatabaseHelper.instance.updateProduct(product);
+      final result = await DatabaseHelper.instance.updateProduct(product);
 
       //Cap nhat tren danh sach hien thi
-      final index = _products.indexWhere((p) => p.id == product.id);
-      if(index != -1) {
-        _products[index] = product;
-        notifyListeners();
+      if(result > 0) {
+        // Sau khi DB update xong, gọi ngay fetchInventory 
+      // để cập nhật lại danh sách có kèm Brand Name mới
+        await fetchInventory(); 
+        return true;
       }
       return true;
     } catch (e) {
+      print ("Lỗi update: $e");
       return false;
     }
   }
