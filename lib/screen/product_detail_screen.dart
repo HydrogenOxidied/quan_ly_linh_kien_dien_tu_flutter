@@ -85,7 +85,7 @@ class ProductDetailScreen extends StatelessWidget {
                 const SizedBox(height: 10),
                 Text('Hãng sản xuất: ${product.brandName ?? 'Không rõ'}', style: const TextStyle(fontSize: 16)),
                 const SizedBox(height: 10),
-                Text('Giá bán: ${vnCurrency.format(product.price)} đ', style: const TextStyle(fontSize: 16, color: Colors.green)),
+                Text('Giá bán: ${vnCurrency.format(product.price)}', style: const TextStyle(fontSize: 16, color: Colors.green)),
               ],
             ),
           ),
