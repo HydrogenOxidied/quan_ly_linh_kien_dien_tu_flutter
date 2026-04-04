@@ -26,21 +26,25 @@ class _AddProductScreenState extends State<AddProductScreen> {
   @override
   void initState() {
     super.initState();
-    //Load danh sach thuong hieu de hien thi trong dropdown
-    Future.microtask(() => context.read<BrandProvider>().loadBrands());
 
-    //Neu co product truyen vao thi dien du lieu cu len form
+     //Neu co product truyen vao thi dien du lieu cu len form
     if(widget.productToEdit != null) {
+      _selectedBrandId = widget.productToEdit!.brandId;
       _nameController.text = widget.productToEdit!.name;
       _selectedIconCode = widget.productToEdit!.iconCode;
       _snController.text = widget.productToEdit!.serialNumber;
       _priceController.text = widget.productToEdit!.price.toString();
-      _selectedBrandId = widget.productToEdit!.brandId;
     }
+
+    //Load danh sach thuong hieu de hien thi trong dropdown
+    Future.microtask(() => context.read<BrandProvider>().loadBrands());
   }
 
   void _saveForm() async {
     if(!_formKey.currentState!.validate()) return;
+
+    //Gọi save() để kích hoạt onSaved của các trường
+    _formKey.currentState?.save();
      
     if(_selectedBrandId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -51,7 +55,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
 
     //Object product (Dung chung cho ca add va update)
     final newProduct = Product(
-      id: widget.productToEdit!.id, //giu id cu neu la update
+      id: widget.productToEdit?.id, //giu id cu neu la update
       iconCode: _selectedIconCode,
       brandId: _selectedBrandId!,
       name: _nameController.text,
@@ -137,6 +141,10 @@ class _AddProductScreenState extends State<AddProductScreen> {
   Widget build(BuildContext context) {
 
     final brandProvider = context.watch<BrandProvider>();
+
+    if (widget.productToEdit != null && _selectedBrandId == null) {
+    _selectedBrandId = widget.productToEdit!.brandId;
+    }
    
     return Scaffold(
       appBar: AppBar(
@@ -154,11 +162,28 @@ class _AddProductScreenState extends State<AddProductScreen> {
             children: [
               //1.Dropdown de chon thuong hieu
               DropdownButtonFormField<int>(
-                decoration: const InputDecoration(labelText: 'Chọn Hãng'),
+                initialValue: _selectedBrandId,
+                decoration: const InputDecoration(
+                  labelText: 'Chọn Hãng',
+                  border: OutlineInputBorder(),
+                ),
+
                 items: brandProvider.brands.map((Brand) {
-                  return DropdownMenuItem(value: Brand.id, child: Text(Brand.name));
+                  return DropdownMenuItem<int>(
+                    value: Brand.id,
+                    child: Text(Brand.name)
+                  );
                 }).toList(),
-                onChanged: (val) => setState(() => _selectedBrandId = val),
+
+                onChanged: (newValue) {
+                  // Khi người dùng chọn hãng khác, cập nhật lại biến logic
+                  setState(() {
+                    _selectedBrandId = newValue;
+                  }); 
+                },
+                onSaved: (newValue) {
+                  _selectedBrandId = newValue;
+                },
                 validator: (val) => val == null ? 'Vui lòng chọn Hãng' : null,
               ),
               SizedBox(height: 15),
@@ -201,9 +226,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
                 keyboardType: TextInputType.number,
                 validator: (val) => val!.isEmpty ? 'Vui lòng nhập giá' : null,
               ),
-
               const SizedBox(height: 30),
-
               //Nut luu san pham moi
               ElevatedButton(
                 onPressed: _saveForm,
