@@ -61,7 +61,6 @@ class DatabaseHelper {
   }
 
   //---<Product Methods>---
-
   Future<int> insertProduct(Product product) async {
     final db = await instance.database;
     //SQL se tu tao id va tra ve gia tri
@@ -70,13 +69,18 @@ class DatabaseHelper {
 
   Future<int> updateProduct(Product product) async {
     final db = await instance.database;
-    return await db.update('products', {
-      'icon_code': product.iconCode,
-      'brand_id': product.brandId,
-      'name': product.name,
-      'serial_number': product.serialNumber,
-      'price': product.price,
-    });
+    return await db.update(
+      'products',
+      {
+        'icon_code': product.iconCode,
+        'brand_id': product.brandId,
+        'name': product.name,
+        'serial_number': product.serialNumber,
+        'price': product.price,
+      },
+      where: 'id = ?',
+      whereArgs: [product.id],
+    );
   }
 
   //Ham xoa product theo id
