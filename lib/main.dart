@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../provider/brand_provider.dart';
 import '../screen/main_screen.dart';
+import '../screen/login_screen.dart';
 import '../provider/inventory_provider.dart';
 import 'package:flutter/services.dart'; // Nhớ import cái này
 
@@ -20,7 +21,15 @@ void main() {
         ChangeNotifierProvider(create: (_) => InventoryProvider()),
         ChangeNotifierProvider(create: (_) => BrandProvider()),
       ],
+
       child:  MaterialApp(
+
+        routes: {
+          '/': (context) => const LoginScreen(),
+          '/main': (context) => const MainScreen(),
+          // '/register': (context) => const RegisterScreen(),
+        },
+
         theme: ThemeData(
           useMaterial3: true,
 

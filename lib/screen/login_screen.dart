@@ -1,0 +1,118 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../provider/auth_provider.dart';
+
+class LoginScreen extends StatefulWidget{
+  const LoginScreen({super.key});
+
+  @override
+  State<LoginScreen> createState() => _LoginScreenState();
+}
+
+class _LoginScreenState extends State<LoginScreen> {
+  final _formKey = GlobalKey<FormState>();
+  final _userController = TextEditingController();
+  final _passController = TextEditingController();
+
+  void _handleLogin() async {
+    if(_formKey.currentState!.validate()) {
+      final authProvider = context.read<AuthProvider>();
+
+      //goi ham login tu Provider
+      bool success = await authProvider.login(
+        _userController.text.trim(),
+        _passController.text.trim(),
+      );
+
+      if(success) {
+        //Dang nhap thanh con -> chuyen sang MainScreen
+        if(mounted) {
+          Navigator.pushReplacementNamed(context, '/main');
+        }
+      } else {
+        //That bai -> hien lo tu provider
+        if(mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(authProvider.errorMessage ?? "Lỗi đăng nhập")),
+          );
+        }
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    //lay trang thai loading tu provider de hien thi vong xoay
+    final isLoading = context.watch<AuthProvider>().isLoading;
+
+    return Scaffold(
+      body: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24.0),
+          child: Form(
+            key: _formKey,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(
+                  Icons.deblur, size: 85,
+                  color: Color.fromARGB(255, 17, 115, 243),
+                ),
+                const SizedBox(height: 20),
+                const Text(
+                  "QUẢN LÝ LINH KIỆN",
+                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 40),
+
+                //o nhap username
+                TextFormField(
+                  controller: _userController,
+                  decoration: const InputDecoration(
+                    labelText: "Tên đăng nhập",
+                    prefixIcon: Icon(Icons.person),
+                    border: OutlineInputBorder(),
+                  ),
+                  validator: (value) => value!.isEmpty ? "Vui lòng nhập tên" : null,
+                ),
+                const SizedBox(height: 20),
+
+                //o nhap pasword
+                TextFormField(
+                  controller: _passController,
+                  obscureText: true, //An mat khau
+                  decoration: const InputDecoration(
+                    labelText: "Mật khẩu",
+                    prefixIcon: Icon(Icons.lock),
+                    border: OutlineInputBorder(),
+                  ),
+                  validator: (value) => value!.length < 4 ? "Mật khẩu quá ngắn!" : null,
+                ),
+                const SizedBox(height: 30),
+
+                //nut dang nhap
+                SizedBox(
+                  width: double.infinity,
+                  height: 50,
+                  child: ElevatedButton(
+                    onPressed: isLoading ? null : _handleLogin,
+                    child: isLoading
+                      ? const CircularProgressIndicator(color: Colors.white)
+                      : const Text("Đăng Nhập"),
+                  ),
+                ),
+
+                TextButton(
+                  onPressed: () {
+                    //Navigator.pushNamed(context, '/register');
+                  },
+                  child: const Text("Chưa có tài khoản? Đăng ký ngay")
+                ),
+              ],
+            ),
+          ),
+        )
+      ),
+    );
+  }
+}

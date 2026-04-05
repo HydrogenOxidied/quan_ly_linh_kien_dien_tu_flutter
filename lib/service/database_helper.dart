@@ -48,6 +48,27 @@ class DatabaseHelper {
         FOREIGN KEY (brand_id) REFERENCES brands(id) ON DELETE CASCADE
       )
     ''');
+
+    await db.execute('''
+      CREATE TABLE Users (
+        id TEXT PRIMARY KEY,
+        username TEXT NOT NULL UNIQUE,
+        password TEXT NOT NULL,
+        email TEXT NOT NULL UNIQUE,
+        fullname TEXT,
+        role TEXT DEFAULT 'user'
+      )
+    ''');
+
+  //tao san tai khoan admin
+    await db.insert('Users', {
+      'id': 'admin_001',
+      'username': 'admin',
+      'password': 'admin', // Sau này nhớ thay bằng pass đã hash
+      'email': 'admin@gmail.com',
+      'fullName': 'Quản trị viên',
+      'role': 'admin'
+    });
   } 
 
   Future<int> createBrand(Brand brand) async {
