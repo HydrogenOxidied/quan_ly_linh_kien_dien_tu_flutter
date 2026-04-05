@@ -14,7 +14,7 @@ class _MainScreenState extends State<MainScreen> {
 
   final List<Widget> _pages = [
     const InventoryScreen(),
-    const brandScreen(),
+    const BrandScreen(),
     const Center(child: Text('Cài đặt và Báo cáo')), // Placeholder for future settings screen
   ];
 

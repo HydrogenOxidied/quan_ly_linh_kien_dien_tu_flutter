@@ -1,3 +1,5 @@
+import 'package:flutter/material.dart';
+
 class Product {
   final int? id;
   final int iconCode;
@@ -6,6 +8,7 @@ class Product {
   final String name;
   final String serialNumber;
   final double price;
+  IconData get iconData => IconData(iconCode, fontFamily: 'MaterialIcons');
 
   Product({
     this.id,
@@ -29,13 +32,12 @@ class Product {
   }
  
   factory Product.fromMap(Map<String, dynamic> json) => Product(
-        id: json['id'],
-        iconCode: json['icon_code'] ?? 0xe3ef,
-        brandId: json['brand_id'],
-        brandName: json['brand_name'],
-        name: json['name'],
-        serialNumber: json['serial_number'],
-        price: (json['price'] as num).toDouble(),
-      );
-
+    id: json['id'],
+    iconCode: json['icon_code'] ?? 0xe3ef,
+    brandId: json['brand_id'],
+    brandName: json['brand_name'],
+    name: json['name'],
+    serialNumber: json['serial_number'],
+    price: (json['price'] as num).toDouble(),
+  );
 }

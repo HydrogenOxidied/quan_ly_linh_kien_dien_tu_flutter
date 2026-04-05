@@ -37,7 +37,12 @@ class _AddProductScreenState extends State<AddProductScreen> {
     }
 
     //Load danh sach thuong hieu de hien thi trong dropdown
-    Future.microtask(() => context.read<BrandProvider>().loadBrands());
+    Future.microtask(() {
+      // Kiểm tra nếu Widget vẫn còn hiển thị trên màn hình
+      if (!mounted) return;
+
+      context.read<BrandProvider>().loadBrands();
+    });
   }
 
   void _saveForm() async {
@@ -168,10 +173,10 @@ class _AddProductScreenState extends State<AddProductScreen> {
                   border: OutlineInputBorder(),
                 ),
 
-                items: brandProvider.brands.map((Brand) {
+                items: brandProvider.brands.map((brand) {
                   return DropdownMenuItem<int>(
-                    value: Brand.id,
-                    child: Text(Brand.name)
+                    value: brand.id,
+                    child: Text(brand.name)
                   );
                 }).toList(),
 

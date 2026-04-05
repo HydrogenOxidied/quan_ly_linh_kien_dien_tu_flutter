@@ -97,6 +97,22 @@ class ProductDetailScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                Center(
+                  child: Container(
+                    margin: const EdgeInsets.only(bottom: 20),
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      color: Colors.blue.withValues(alpha: 0.1),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      currentProduct.iconData,
+                      size: 100,
+                      color: Colors.blue,
+                    ),
+                  ),
+                ),
+
                 Text('Tên linh kiện: ${currentProduct.name}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                 const SizedBox(height: 10),
                 Text('Số serial: ${currentProduct.serialNumber}', style: const TextStyle(fontSize: 16)),

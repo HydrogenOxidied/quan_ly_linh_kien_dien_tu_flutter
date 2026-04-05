@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:quan_ly_linh_kien_dien_tu_flutter/model/brand_model.dart';
 import 'package:quan_ly_linh_kien_dien_tu_flutter/provider/inventory_provider.dart';
-import '../widget/productTile.dart';
+import 'package:quan_ly_linh_kien_dien_tu_flutter/widget/product_tile.dart';
 
 class ProductByBrandScreen extends StatelessWidget {
   final Brand brand;
   
-  const ProductByBrandScreen({required this.brand});
+  const ProductByBrandScreen({super.key,required this.brand});
 
   @override
   Widget build(BuildContext context) {

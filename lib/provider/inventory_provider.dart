@@ -61,7 +61,7 @@ class InventoryProvider extends ChangeNotifier {
       }
       return true;
     } catch (e) {
-      print ("Lỗi update: $e");
+      debugPrint("Lỗi update: $e");
       return false;
     }
   }
@@ -74,7 +74,7 @@ class InventoryProvider extends ChangeNotifier {
       notifyListeners(); //Bao cho screen ve lai danh sach
       return true;
     } catch (e) {
-      print("Lỗi xóa sản phẩm: $e");
+      debugPrint("Lỗi xóa sản phẩm: $e");
       return false;
     }
   }
@@ -82,4 +82,21 @@ class InventoryProvider extends ChangeNotifier {
   double get totalValue {
     return _products.fold(0, (sum, item) => sum + item.price);
   } 
+
+  String _searchQuery = ''; //de mac dinh khong tim kiem
+
+  void setSearchQuery (String query) {
+    _searchQuery = query;
+    notifyListeners(); //thong bao UI da ve lai danh sach loc
+  }
+
+  List<Product> get filteredProducts {
+    if(_searchQuery.isEmpty) return _products;
+
+    return _products.where((p) {
+      final nameMatch = p.name.toLowerCase().contains(_searchQuery.toLowerCase());
+      final brandMatch = (p.brandName ?? '').toLowerCase().contains(_searchQuery.toLowerCase());
+      return nameMatch || brandMatch;
+    }).toList();
+  }
 }

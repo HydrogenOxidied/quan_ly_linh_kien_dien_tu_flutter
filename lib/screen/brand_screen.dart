@@ -4,13 +4,17 @@ import 'package:quan_ly_linh_kien_dien_tu_flutter/screen/product_by_brand_screen
 import '../provider/brand_provider.dart';
 import '../provider/inventory_provider.dart';
 
-class brandScreen extends StatelessWidget {
-  const brandScreen({super.key});
+class BrandScreen extends StatelessWidget {
+  const BrandScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     //Goi load du lieu khi man hinh hien thi
-    Future.microtask(() => context.read<BrandProvider>().loadBrands());
+    Future.microtask(() {
+      if(!context.mounted) return;
+
+      context.read<BrandProvider>().loadBrands();
+    });
     
     return Scaffold(
       appBar: AppBar(
@@ -82,14 +86,14 @@ class brandScreen extends StatelessWidget {
   }
 
   void _showAddBrandDialog(BuildContext context) {
-    final TextEditingController _controller = TextEditingController();
+    final TextEditingController controller = TextEditingController();
 
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Thêm hãng mới'),
         content: TextField(
-          controller: _controller,
+          controller: controller,
           decoration: const InputDecoration(hintText: 'Tên hãng(VD: ASUS, MSI, Gigabyte...)'),
         ),
         actions: [
@@ -99,7 +103,7 @@ class brandScreen extends StatelessWidget {
           ),
           ElevatedButton(
             onPressed: () {
-              final name = _controller.text.trim();
+              final name = controller.text.trim();
               if(name.isNotEmpty){
                 context.read<BrandProvider>().addBrand(name);
                 Navigator.pop(context);
