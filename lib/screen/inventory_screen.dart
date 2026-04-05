@@ -4,7 +4,7 @@ import 'package:quan_ly_linh_kien_dien_tu_flutter/screen/brand_screen.dart';
 import '../provider/brand_provider.dart';
 import '../screen/product_detail_screen.dart';
 import '../provider/inventory_provider.dart';
-import 'add_product_screen.dart';
+import 'product_form_screen.dart';
 import '../widget/productTile.dart';
 
 
