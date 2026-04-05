@@ -224,7 +224,30 @@ class _AddProductScreenState extends State<AddProductScreen> {
                 controller: _priceController,
                 decoration: const InputDecoration(labelText: 'Giá nhập (VNĐ)'),
                 keyboardType: TextInputType.number,
-                validator: (val) => val!.isEmpty ? 'Vui lòng nhập giá' : null,
+                validator: (val) {
+                  // 1. Kiểm tra rỗng
+                  if (val == null || val.isEmpty) {
+                    return 'Vui lòng nhập giá sản phẩm';
+                  }
+
+                  // 2. Kiểm tra xem có phải là số hợp lệ không
+                  final price = double.tryParse(val);
+                  if (price == null) {
+                    return 'Vui lòng nhập số hợp lệ (ví dụ: 150000)';
+                  }
+
+                  // 3. Kiểm tra giá nhỏ hơn 0 (Yêu cầu của bạn)
+                  if (price < 0) {
+                    return 'Giá sản phẩm không được nhỏ hơn 0';
+                  }
+                  
+                  // 4. (Tùy chọn) Kiểm tra giá bằng 0 nếu bạn muốn bắt buộc phải có giá
+                  if (price == 0) {
+                    return 'Giá sản phẩm phải lớn hơn 0';
+                  }
+
+                  return null; // Hợp lệ
+                },
               ),
               const SizedBox(height: 30),
               //Nut luu san pham moi
