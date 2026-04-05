@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:quan_ly_linh_kien_dien_tu_flutter/screen/add_product_screen.dart';
+import 'package:quan_ly_linh_kien_dien_tu_flutter/screen/product_form_screen.dart';
 import '../provider/inventory_provider.dart';
 import '../model/product_model.dart';
 import 'package:intl/intl.dart';
@@ -13,7 +13,7 @@ class ProductDetailScreen extends StatelessWidget {
   void _confirmDelete(BuildContext context) {
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (alrtctx) => AlertDialog(
         title: const Text('Xác nhận xóa'),
         content: Text('Bạn có chắc muốn xóa linh kiện ${product.name} này khỏi kho?'),
         actions: [
@@ -23,12 +23,30 @@ class ProductDetailScreen extends StatelessWidget {
           ),
           TextButton(
             onPressed: () async { 
+      
+              //Luu lai ten tren thong bao (vi khi xoa co the mat ten san pham)
+              final String productName = product.name;
+
               //goi ham xoa tu Provider
               await context.read<InventoryProvider>().removeProduct(product.id!);
-              if(context.mounted) {
-                Navigator.pop(ctx); //Dong dialog
-                Navigator.pop(context); //Quay lai danh sach chinh
-              }
+
+              //kiem tra mounted truoc khi dung context de tranh crash
+              if(!context.mounted) return;
+
+              //dong dialog (dung ctx)
+              Navigator.pop(alrtctx);
+
+              //hien Snackbar thong bao 
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text("Đã xóa $productName thành công!"),
+                  backgroundColor: Colors.redAccent,
+                  duration: const Duration(seconds: 2),
+                  persist: false,
+                ),
+              );
+              //quay lai man hinh chinh
+              Navigator.pop(context);
             },
             child: const Text('Xóa', style: TextStyle(color: Colors.red)),
           ),
@@ -79,13 +97,13 @@ class ProductDetailScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Tên linh kiện: ${product.name}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                Text('Tên linh kiện: ${currentProduct.name}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                 const SizedBox(height: 10),
-                Text('Số serial: ${product.serialNumber}', style: const TextStyle(fontSize: 16)),
+                Text('Số serial: ${currentProduct.serialNumber}', style: const TextStyle(fontSize: 16)),
                 const SizedBox(height: 10),
-                Text('Hãng sản xuất: ${product.brandName ?? 'Không rõ'}', style: const TextStyle(fontSize: 16)),
+                Text('Hãng sản xuất: ${currentProduct.brandName ?? 'Không rõ'}', style: const TextStyle(fontSize: 16)),
                 const SizedBox(height: 10),
-                Text('Giá bán: ${vnCurrency.format(product.price)}', style: const TextStyle(fontSize: 16, color: Colors.green)),
+                Text('Giá bán: ${vnCurrency.format(currentProduct.price)}', style: const TextStyle(fontSize: 16, color: Colors.green)),
               ],
             ),
           ),
