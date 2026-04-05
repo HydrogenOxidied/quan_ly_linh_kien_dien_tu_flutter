@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../model/product_model.dart';
 import '../provider/brand_provider.dart';
@@ -18,6 +19,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
 
   //Cac controller de lay du lieu tu o nhap
   final _nameController = TextEditingController();
+  final _quantityController = TextEditingController(text: '1'); // default = 1
   final _snController = TextEditingController();
   final _priceController = TextEditingController();
 
@@ -31,6 +33,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
     if(widget.productToEdit != null) {
       _selectedBrandId = widget.productToEdit!.brandId;
       _nameController.text = widget.productToEdit!.name;
+      _quantityController.text = widget.productToEdit!.quantity.toString();
       _selectedIconCode = widget.productToEdit!.iconCode;
       _snController.text = widget.productToEdit!.serialNumber;
       _priceController.text = widget.productToEdit!.price.toString();
@@ -63,8 +66,9 @@ class _AddProductScreenState extends State<AddProductScreen> {
       id: widget.productToEdit?.id, //giu id cu neu la update
       iconCode: _selectedIconCode,
       brandId: _selectedBrandId!,
-      name: _nameController.text,
-      serialNumber: _snController.text,
+      name: _nameController.text.trim(),
+      quantity: int.tryParse(_quantityController.text) ?? 1,
+      serialNumber: _snController.text.trim(),
       price: double.tryParse(_priceController.text) ?? 0.0,
     );
 
@@ -113,9 +117,6 @@ class _AddProductScreenState extends State<AddProductScreen> {
   void _showIconPicker() {
     showModalBottomSheet(
       context: context,
-      shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
       builder: (context) => ListView.builder(
         shrinkWrap: true,
         padding: const EdgeInsets.symmetric(vertical: 16),
@@ -157,6 +158,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
         title: Text(widget.productToEdit == null 
           ? 'Thêm linh kiện mới' 
           : 'Cập nhật linh kiện'),
+          titleTextStyle: Theme.of(context).textTheme.displayLarge,
       centerTitle: true,
       ),
       body: Padding(
@@ -176,7 +178,10 @@ class _AddProductScreenState extends State<AddProductScreen> {
                 items: brandProvider.brands.map((brand) {
                   return DropdownMenuItem<int>(
                     value: brand.id,
-                    child: Text(brand.name)
+                    child: Text(
+                      brand.name,
+                      style: Theme.of(context).textTheme.bodyLarge,
+                    ),
                   );
                 }).toList(),
 
@@ -205,7 +210,10 @@ class _AddProductScreenState extends State<AddProductScreen> {
                   ),
                   TextButton(
                     onPressed: () => _showIconPicker(),
-                    child: const Text("Thay đổi"),
+                    child: Text(
+                      "Thay đổi",
+                      style: Theme.of(context).textTheme.bodyLarge,
+                    ),
                   ),
                 ],
               ),
@@ -217,14 +225,26 @@ class _AddProductScreenState extends State<AddProductScreen> {
                 validator: (val) => val!.isEmpty ? 'Không được để trống' : null,
               ),
               SizedBox(height: 15),
-              //4. O nhap serial number
+              TextFormField(
+                controller: _quantityController,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(labelText: 'Số lượng'),
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                validator: (value) {
+                  if (value == null || value.isEmpty) return 'Vui lòng nhập số lượng';
+                  if (int.tryParse(value) == 0) return 'Số lượng phải lớn hơn 0';
+                  return null;
+                },
+              ),
+              SizedBox(height: 15),
+              //5. O nhap serial number
               TextFormField(
                 controller: _snController,
                 decoration: const InputDecoration(labelText: 'Số Serial (S/N)'),
                 validator: (val) => val!.isEmpty ? 'Bắt buộc phải có Serial' : null,
               ),
               SizedBox(height: 15),
-              //5. O nhap gia
+              //6. O nhap gia
               TextFormField(
                 controller: _priceController,
                 decoration: const InputDecoration(labelText: 'Giá nhập (VNĐ)'),
@@ -258,8 +278,18 @@ class _AddProductScreenState extends State<AddProductScreen> {
               //Nut luu san pham moi
               ElevatedButton(
                 onPressed: _saveForm,
-                style: ElevatedButton.styleFrom(minimumSize: const Size(double.infinity, 50)),
-                child: const Text('Lưu vào kho', style: TextStyle(fontSize: 18)),
+                style: ElevatedButton.styleFrom(
+                  minimumSize: const Size(double.infinity, 50),
+                  backgroundColor: Color.fromARGB(206, 19, 18, 34)
+                ),
+                child: Text(
+                  'Lưu vào kho',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: Color.fromARGB(255, 17, 115, 243),
+                  ),
+                ),
               )
             ],
           )

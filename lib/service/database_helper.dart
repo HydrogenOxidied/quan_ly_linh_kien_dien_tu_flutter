@@ -42,6 +42,7 @@ class DatabaseHelper {
         icon_code INTERGER NOT NULL DEFAULT 0xe3ef,
         brand_id INTEGER NOT NULL,
         name TEXT NOT NULL,
+        quantity INTEGER NOT NULL,
         serial_number TEXT NOT NULL,
         price REAL NOT NULL,
         FOREIGN KEY (brand_id) REFERENCES brands(id) ON DELETE CASCADE
@@ -75,6 +76,7 @@ class DatabaseHelper {
         'icon_code': product.iconCode,
         'brand_id': product.brandId,
         'name': product.name,
+        'quantity': product.quantity,
         'serial_number': product.serialNumber,
         'price': product.price,
       },
@@ -92,7 +94,7 @@ class DatabaseHelper {
   Future<List<Product>> readAllProducts() async {
     final db = await instance.database;
     final result = await db.rawQuery('''
-      SELECT p.id, p.icon_code, p.brand_id, b.name AS brand_name, p.name, p.serial_number, p.price
+      SELECT p.id, p.icon_code, p.brand_id, b.name AS brand_name, p.name, p.quantity, p.serial_number, p.price
       FROM products p
       LEFT JOIN brands b ON p.brand_id = b.id
       ORDER BY p.name ASC

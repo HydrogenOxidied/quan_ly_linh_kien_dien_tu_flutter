@@ -6,6 +6,7 @@ class Product {
   final int brandId;
   final String? brandName;
   final String name;
+  final int quantity;
   final String serialNumber;
   final double price;
   IconData get iconData => IconData(iconCode, fontFamily: 'MaterialIcons');
@@ -16,6 +17,7 @@ class Product {
     required this.brandId,
     this.brandName,
     required this.name,
+    required this.quantity,
     required this.serialNumber,
     required this.price,
   });
@@ -26,6 +28,7 @@ class Product {
       'icon_code': iconCode,
       'brand_id': brandId,
       'name': name,
+      'quantity': quantity,
       'serial_number': serialNumber,
       'price': price,
     };
@@ -37,6 +40,7 @@ class Product {
     brandId: json['brand_id'],
     brandName: json['brand_name'],
     name: json['name'],
+    quantity: json['quantity'],
     serialNumber: json['serial_number'],
     price: (json['price'] as num).toDouble(),
   );

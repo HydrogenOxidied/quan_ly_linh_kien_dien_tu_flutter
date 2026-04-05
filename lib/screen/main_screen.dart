@@ -26,33 +26,40 @@ class _MainScreenState extends State<MainScreen> {
         index: _currentIndex,
         children: _pages,
       ),
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _currentIndex,
-        onTap: (index) {
-          setState(() {
-            _currentIndex = index;
-          });
-        },
-        type: BottomNavigationBarType.fixed,
-        selectedItemColor: Colors.blueAccent,
-        unselectedItemColor: Colors.grey,
-        items: const [
-          BottomNavigationBarItem(
-          icon: Icon(Icons.inventory_2_outlined),
-          activeIcon: Icon(Icons.inventory_2),
-          label: 'Kho hàng',
-          ),
-          BottomNavigationBarItem(
-          icon: Icon(Icons.branding_watermark_outlined),
-          activeIcon: Icon(Icons.branding_watermark),
-          label: 'Thương hiệu',
-          ),
-          BottomNavigationBarItem(
-          icon: Icon(Icons.settings_outlined),
-          activeIcon: Icon(Icons.settings),
-          label: 'Cài đặt',
-          ),
-        ],
+      bottomNavigationBar: Container(
+        height: 90,
+        color: Theme.of(context).colorScheme.surfaceContainer,
+        child: SafeArea(
+          top: false,
+          child:SizedBox(
+            height: 100,
+            child: BottomNavigationBar(
+              currentIndex: _currentIndex,
+              onTap: (index) {
+                setState(() {
+                  _currentIndex = index;
+                });
+              },
+              items: const [
+                BottomNavigationBarItem(
+                icon: Icon(Icons.inventory_2_outlined),
+                activeIcon: Icon(Icons.inventory_2),
+                label: 'Kho hàng',
+                ),
+                BottomNavigationBarItem(
+                icon: Icon(Icons.branding_watermark_outlined),
+                activeIcon: Icon(Icons.branding_watermark),
+                label: 'Thương hiệu',
+                ),
+                BottomNavigationBarItem(
+                icon: Icon(Icons.settings_outlined),
+                activeIcon: Icon(Icons.settings),
+                label: 'Cài đặt',
+                ),
+              ],
+            ),
+          ) 
+        ),
       ),
     );
   }

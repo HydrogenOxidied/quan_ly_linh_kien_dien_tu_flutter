@@ -15,7 +15,10 @@ class ProductDetailScreen extends StatelessWidget {
       context: context,
       builder: (alrtctx) => AlertDialog(
         title: const Text('Xác nhận xóa'),
-        content: Text('Bạn có chắc muốn xóa linh kiện ${product.name} này khỏi kho?'),
+        content: Text(
+          'Bạn có chắc muốn xóa linh kiện ${product.name} này khỏi kho?',
+          style: Theme.of(context).textTheme.bodyMedium,
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context), //Huy bo
@@ -113,13 +116,15 @@ class ProductDetailScreen extends StatelessWidget {
                   ),
                 ),
 
-                Text('Tên linh kiện: ${currentProduct.name}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                Text('Tên linh kiện: ${currentProduct.name}', style: Theme.of(context).textTheme.bodyLarge),
                 const SizedBox(height: 10),
-                Text('Số serial: ${currentProduct.serialNumber}', style: const TextStyle(fontSize: 16)),
+                Text('Số lượng: ${currentProduct.quantity}', style: Theme.of(context).textTheme.bodyMedium),
                 const SizedBox(height: 10),
-                Text('Hãng sản xuất: ${currentProduct.brandName ?? 'Không rõ'}', style: const TextStyle(fontSize: 16)),
+                Text('Số serial: ${currentProduct.serialNumber}', style: Theme.of(context).textTheme.bodyMedium),
                 const SizedBox(height: 10),
-                Text('Giá bán: ${vnCurrency.format(currentProduct.price)}', style: const TextStyle(fontSize: 16, color: Colors.green)),
+                Text('Hãng sản xuất: ${currentProduct.brandName ?? 'Không rõ'}', style: Theme.of(context).textTheme.bodyMedium),
+                const SizedBox(height: 10),
+                Text('Giá bán: ${vnCurrency.format(currentProduct.price)}', style: Theme.of(context).textTheme.labelLarge),
               ],
             ),
           ),

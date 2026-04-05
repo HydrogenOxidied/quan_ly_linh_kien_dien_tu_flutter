@@ -37,6 +37,7 @@ class InventoryProvider extends ChangeNotifier {
       brandId: product.brandId,
       brandName: brandName,
       name: product.name,
+      quantity: product.quantity,
       serialNumber: product.serialNumber,
       price: product.price,
     );

@@ -23,7 +23,6 @@ class ProductTile extends StatelessWidget {
         contentPadding: const EdgeInsets.all(12),
         //1, Icon dai dien (Co the thay doi theo loai linh kien)
         leading: CircleAvatar(
-          backgroundColor: Colors.blue.withAlpha(10),
           child: Icon(
             IconData(product.iconCode, fontFamily:'MaterialIcons'),
           ),
@@ -31,7 +30,7 @@ class ProductTile extends StatelessWidget {
         //2.ten linh kien
         title: Text(
           product.name,
-          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+          style: Theme.of(context).textTheme.bodyLarge,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
@@ -41,30 +40,37 @@ class ProductTile extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('S/N: ${product.serialNumber}', style: const TextStyle(fontSize: 13)),
+              Text('S/N: ${product.serialNumber}', style: Theme.of(context).textTheme.bodySmall),
               const SizedBox(height: 2),
               Text(
                 'Hãng: ${product.brandName ?? 'Không rõ'}',
-                style: const TextStyle(color: Colors.grey, fontSize: 12)
+                style: Theme.of(context).textTheme.bodySmall,
               ),
             ],
           )
         ),
-        trailing: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.end,
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              vnCurrency.format(product.price),
-              style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.bold,
-                color: Colors.green
-              ),
+            Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                 Text(
+                  vnCurrency.format(product.price),
+                  style: Theme.of(context).textTheme.labelLarge,
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'SL: ${product.quantity}',
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+              ],
             ),
-            const Icon(Icons.chevron_right, size: 16, color: Colors.grey),
-          ],
-        ),
+            const SizedBox(width: 8),
+            const Icon(Icons.chevron_right, size: 25, color: Colors.grey),
+          ]
+        )
       ),
     );
   }

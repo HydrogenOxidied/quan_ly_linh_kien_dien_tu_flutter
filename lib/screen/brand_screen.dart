@@ -18,7 +18,9 @@ class BrandScreen extends StatelessWidget {
     
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Quản lý Thương hiệu'),
+        title: 
+          const Text('Quản lý Thương hiệu'),
+          titleTextStyle: Theme.of(context).textTheme.displayLarge,
       ),
       body: Consumer<BrandProvider>(
         builder: (context, brandProvider, child) {
@@ -54,20 +56,19 @@ class BrandScreen extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       CircleAvatar(
-                        backgroundColor: Colors.blue.shade100,
                         child: Text(
                         brand.name[0].toUpperCase()),
                       ),
                       const SizedBox(height: 10),
                       Text(
                         brand.name,
-                        style: const TextStyle(fontWeight: FontWeight.bold),
+                        style: Theme.of(context).textTheme.bodyLarge,
                       ), 
                       //Dem so luong linh kien thuoc hang nay va hien thi ben canh
                       const SizedBox(height: 5),
                       Text(
                         '${context.watch<InventoryProvider>().products.where((p) => p.brandId == brand.id).length} sản phẩm',
-                        style: const TextStyle(color: Colors.grey),
+                        style: Theme.of(context).textTheme.bodySmall,
                       ),
                     ],
                   ),
@@ -99,7 +100,7 @@ class BrandScreen extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Hủy'),
+            child: Text('Hủy', style: TextStyle(fontSize: 14, color: Colors.red)),
           ),
           ElevatedButton(
             onPressed: () {
@@ -109,7 +110,7 @@ class BrandScreen extends StatelessWidget {
                 Navigator.pop(context);
               }
             },
-            child: const Text('Thêm'),
+            child: Text('Thêm', style: TextStyle(fontSize: 14, color: Color.fromARGB(255, 17, 115, 243),)),
           ),
         ],
       )

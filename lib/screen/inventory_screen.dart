@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:quan_ly_linh_kien_dien_tu_flutter/screen/brand_screen.dart';
-import 'package:quan_ly_linh_kien_dien_tu_flutter/widget/product_tile.dart';
+import '../screen/brand_screen.dart';
+import '../widget/product_tile.dart';
 import '../provider/brand_provider.dart';
 import '../screen/product_detail_screen.dart';
 import '../provider/inventory_provider.dart';
@@ -44,7 +44,9 @@ class _InventoryScreenState extends State<InventoryScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Kho Linh kiện'),
+        title: 
+          const Text('Kho Linh kiện'),
+          titleTextStyle: Theme.of(context).textTheme.displayLarge,
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
@@ -63,7 +65,9 @@ class _InventoryScreenState extends State<InventoryScreen> {
                 inventoryProvider.setSearchQuery(value);
               },
               decoration: InputDecoration(
-                hintText: 'Tìm kiếm linh kiện, Hãng...',
+                hintText: 
+                  'Tìm kiếm linh kiện, Hãng...',
+                  hintStyle: Theme.of(context).textTheme.labelMedium,
                 prefixIcon: const Icon(Icons.search),
                 //nut xoa nhanh noi dung tim kiem
                 suffixIcon: _searchController.text.isNotEmpty
