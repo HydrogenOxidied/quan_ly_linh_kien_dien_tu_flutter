@@ -12,6 +12,8 @@ class AuthProvider with ChangeNotifier {
   //Getter de cac man hinh UI truy cap du lien
   UserModel? get currentUser => _currentUser;
   bool get isLoggedIn => _currentUser != null;
+   //bien check nhanh co phai admin khong
+  bool get isAdmin => _currentUser?.role == 'admin';
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
 

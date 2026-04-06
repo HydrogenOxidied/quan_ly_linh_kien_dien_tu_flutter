@@ -55,7 +55,7 @@ class DatabaseHelper {
         username TEXT NOT NULL UNIQUE,
         password TEXT NOT NULL,
         email TEXT NOT NULL UNIQUE,
-        fullname TEXT,
+        fullName TEXT,
         role TEXT DEFAULT 'user'
       )
     ''');
@@ -100,6 +100,19 @@ class DatabaseHelper {
         'quantity': product.quantity,
         'serial_number': product.serialNumber,
         'price': product.price,
+      },
+      where: 'id = ?',
+      whereArgs: [product.id],
+    );
+  }
+
+  Future<int> updateProductQuantity(Product product, int newQuantity) async {
+    final db = await instance.database;
+
+    return await db.update(
+      'products',
+      {
+        'quantity': newQuantity
       },
       where: 'id = ?',
       whereArgs: [product.id],

@@ -33,7 +33,12 @@ class _LoginScreenState extends State<LoginScreen> {
         //That bai -> hien lo tu provider
         if(mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(authProvider.errorMessage ?? "Lỗi đăng nhập")),
+            SnackBar(content: Text(
+              authProvider.errorMessage ?? "Lỗi đăng nhập",
+              style: Theme.of(context).textTheme.bodyMedium,
+              ),
+              backgroundColor: Colors.red,
+            ),
           );
         }
       }

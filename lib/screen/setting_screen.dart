@@ -53,19 +53,19 @@ class SettingScreen extends StatelessWidget{
 
           //Phan 2 cac tuy chon cai dat
           const ListTile(
-            leading: Icon(Icons.notifications_outlined),
+            leading: Icon(Icons.notifications_outlined, color: Color.fromARGB(202, 17, 115, 243)),
             title: Text("Thông báo"),
-            trailing: Icon(Icons.chevron_right),
+            trailing: Icon(Icons.chevron_right, color: Color.fromARGB(201, 118, 170, 238)),
           ),
           const ListTile(
-            leading: Icon(Icons.security),
+            leading: Icon(Icons.security, color: Color.fromARGB(202, 17, 115, 243)),
             title: Text("Đổi mật khẩu"),
-            trailing: Icon(Icons.chevron_right),
+            trailing: Icon(Icons.chevron_right, color: Color.fromARGB(201, 118, 170, 238)),
           ),
           const ListTile(
-            leading: Icon(Icons.info_outline),
+            leading: Icon(Icons.info_outline, color: Color.fromARGB(202, 17, 115, 243)),
             title: Text("Thông tin ứng dụng"),
-            trailing: Icon(Icons.chevron_right),
+            trailing: Icon(Icons.chevron_right, color: Color.fromARGB(201, 118, 170, 238)),
           ),
 
           const Divider(), //Dau gach ngang phan cach

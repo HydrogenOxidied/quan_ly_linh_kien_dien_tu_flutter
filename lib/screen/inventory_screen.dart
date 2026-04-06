@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:quan_ly_linh_kien_dien_tu_flutter/provider/auth_provider.dart';
 import '../screen/brand_screen.dart';
 import '../widget/product_tile.dart';
 import '../provider/brand_provider.dart';
@@ -41,6 +42,8 @@ class _InventoryScreenState extends State<InventoryScreen> {
   Widget build(BuildContext context) {
     //goi instance cua provider de lay du lieu va hien thi
     final inventoryProvider = context.watch<InventoryProvider>();
+    //goi instance cuar authProvider de check role tai khoan
+    final authProvider = context.watch<AuthProvider>();
 
     return Scaffold(
       appBar: AppBar(
@@ -99,41 +102,43 @@ class _InventoryScreenState extends State<InventoryScreen> {
         ],
       ),
       //nut them linh kien moi
-      floatingActionButton: FloatingActionButton.extended(
-        heroTag: "btn_inventory",
-        onPressed: () {
-          final brandProvider = context.read<BrandProvider>();
+      floatingActionButton: authProvider.isAdmin
+        ? FloatingActionButton.extended(
+            heroTag: "btn_inventory",
+            onPressed: () {
+            final brandProvider = context.read<BrandProvider>();
 
-        if (brandProvider.brands.isEmpty) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: const Text('Bạn cần thêm Thương hiệu trước khi nhập hàng!'),
-              backgroundColor: Colors.orangeAccent,
-              persist: false,
-              duration: Duration(seconds: 5),
-              action: SnackBarAction(
-                label: 'THÊM NGAY',
-                textColor: Colors.white,
-                onPressed: () {
-                  //Dua sang man hinh them Hang neu chua co hang nao trong he thong
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (context) => const BrandScreen()),
-                  );
-                },
-              ), 
-            ),
-          );
-        } else {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (context) => const AddProductScreen()),
-          );
-        }
-      },
-      label: const Text('Nhập hàng'),
-      icon: const Icon(Icons.add),
-      ),
+            if (brandProvider.brands.isEmpty) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: const Text('Bạn cần thêm Thương hiệu trước khi nhập hàng!'),
+                  backgroundColor: Colors.orangeAccent,
+                  persist: false,
+                  duration: Duration(seconds: 5),
+                  action: SnackBarAction(
+                    label: 'THÊM NGAY',
+                    textColor: Colors.white,
+                    onPressed: () {
+                      //Dua sang man hinh them Hang neu chua co hang nao trong he thong
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (context) => const BrandScreen()),
+                      );
+                    },
+                  ), 
+                ),
+              );
+            } else {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const AddProductScreen()),
+              );
+            }
+          },
+          label: const Text('Nhập hàng'),
+          icon: const Icon(Icons.add),
+          )
+        : null,   
     );
   }
 

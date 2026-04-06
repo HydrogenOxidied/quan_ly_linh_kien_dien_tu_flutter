@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:quan_ly_linh_kien_dien_tu_flutter/provider/auth_provider.dart';
 import 'package:quan_ly_linh_kien_dien_tu_flutter/screen/product_form_screen.dart';
 import '../provider/inventory_provider.dart';
 import '../model/product_model.dart';
@@ -62,6 +63,10 @@ class ProductDetailScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     //Format cho don vi tien te viet nam
     final vnCurrency = NumberFormat.currency(locale: 'vi_VN', symbol: 'vnd');
+    //Goi Authprovider de kiem ra role tai khoan
+    final authProvider = context.watch<AuthProvider>();
+    bool isAdmin = authProvider.isAdmin;
+
     
     //lang nghe su thay doi cua san pham nay trong danh sach cua provider
     return Consumer<InventoryProvider>(
@@ -89,10 +94,11 @@ class ProductDetailScreen extends StatelessWidget {
                   );
                 },
               ),
-              IconButton(
-                icon: const Icon(Icons.delete_forever, color: Colors.redAccent,),
-                onPressed: () => _confirmDelete(context),
-              )
+              if (isAdmin)
+                IconButton(
+                  icon: const Icon(Icons.delete_forever, color: Colors.redAccent,),
+                  onPressed: () => _confirmDelete(context),
+                ),
             ],
           ),
           body: Padding(

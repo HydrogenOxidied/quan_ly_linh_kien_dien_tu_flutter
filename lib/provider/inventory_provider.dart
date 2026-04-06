@@ -60,7 +60,26 @@ class InventoryProvider extends ChangeNotifier {
         await fetchInventory(); 
         return true;
       }
-      return true;
+      return false;
+    } catch (e) {
+      debugPrint("Lỗi update: $e");
+      return false;
+    }
+  }
+
+  Future<bool> updateQuantityOnly(Product product, int newQuantity) async {
+    try {
+      //cap nhat duoi database
+      final result = await DatabaseHelper.instance.updateProductQuantity(product, newQuantity);
+
+      //cap nhat ui
+      if(result > 0) {
+      // Sau khi DB update xong, gọi ngay fetchInventory 
+      // để cập nhật lại danh sách có kèm Brand Name mới
+        await fetchInventory(); 
+        return true;
+      }
+      return false;
     } catch (e) {
       debugPrint("Lỗi update: $e");
       return false;

@@ -126,6 +126,9 @@ void main() {
             focusedBorder: const OutlineInputBorder(
               borderSide: BorderSide(color: Color.fromARGB(255, 17, 115, 243), width: 2),
             ),
+            disabledBorder: const OutlineInputBorder(
+              borderSide: BorderSide(color: Color.fromARGB(255, 5, 17, 32), width: 2),
+            ),
           ),
 
           floatingActionButtonTheme: const FloatingActionButtonThemeData(

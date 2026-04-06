@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:quan_ly_linh_kien_dien_tu_flutter/model/brand_model.dart';
+import 'package:quan_ly_linh_kien_dien_tu_flutter/provider/auth_provider.dart';
 import '../model/product_model.dart';
 import '../provider/brand_provider.dart';
 import '../provider/inventory_provider.dart';
@@ -56,7 +58,12 @@ class _AddProductScreenState extends State<AddProductScreen> {
      
     if(_selectedBrandId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Vui lòng chọn hãng linh kiện!")),
+        SnackBar(content: Text(
+          "Vui lòng chọn hãng linh kiện!",
+          style: Theme.of(context).textTheme.bodyMedium,
+          ),
+          backgroundColor: Colors.red,
+        ),
       );
       return;//Dung lai neu chua chon hang
     }
@@ -148,10 +155,19 @@ class _AddProductScreenState extends State<AddProductScreen> {
 
     final brandProvider = context.watch<BrandProvider>();
 
+    final authProvider = context.watch<AuthProvider>();
+
+    final bool isAdmin = authProvider.isAdmin;
+
     if (widget.productToEdit != null && _selectedBrandId == null) {
     _selectedBrandId = widget.productToEdit!.brandId;
     }
-   
+
+    final currentBrand = brandProvider.brands.firstWhere(
+      (b) => b.id == _selectedBrandId,
+      orElse: () => Brand(id: 0, name: "N/A"),
+    );
+ 
     return Scaffold(
       appBar: AppBar(
         // Nếu productToEdit khác null thì hiện "Cập nhật", ngược lại hiện "Thêm"
@@ -170,10 +186,45 @@ class _AddProductScreenState extends State<AddProductScreen> {
               //1.Dropdown de chon thuong hieu
               DropdownButtonFormField<int>(
                 initialValue: _selectedBrandId,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   labelText: 'Chọn Hãng',
-                  border: OutlineInputBorder(),
+                  // 1. Viền khi Admin dùng (Sáng màu)
+                  enabledBorder: OutlineInputBorder(
+                    borderSide: BorderSide(color: Color.fromARGB(255, 1, 32, 145), width: 2),
+                  ),
+                  // 2. VIỀN NGOÀI KHI USER DÙNG (Bị khóa)
+                  // Đây là phần bạn cần để giống TextField disable ở ảnh b8d740
+                  disabledBorder:  OutlineInputBorder(
+                    borderSide: BorderSide(color: Color.fromARGB(255, 5, 17, 32), width: 2),
+                  ),
+                  filled: !isAdmin,
+                  fillColor: isAdmin ? null : Colors.black26,
                 ),
+
+                // PHẦN QUAN TRỌNG: Ép kiểu chữ hiển thị
+                selectedItemBuilder: (BuildContext context) {
+                  return brandProvider.brands.map((brand) {
+                    return Text(
+                      brand.name,
+                      style: TextStyle(
+                        // Nếu là User (!isAdmin), ép màu xám mờ giống TextField
+                        color: isAdmin ? Colors.white : Colors.grey.shade600, 
+                        fontSize: 16,
+                      ),
+                    );
+                  }).toList();
+                },
+
+                onChanged: isAdmin ? (newValue) {
+                  // Khi người dùng chọn hãng khác, cập nhật lại biến logic
+                  setState(() {
+                    _selectedBrandId = newValue;
+                  }); 
+                } : null,
+
+                onSaved: isAdmin ? (newValue) {
+                  _selectedBrandId = newValue;
+                } : null,
 
                 items: brandProvider.brands.map((brand) {
                   return DropdownMenuItem<int>(
@@ -185,18 +236,10 @@ class _AddProductScreenState extends State<AddProductScreen> {
                   );
                 }).toList(),
 
-                onChanged: (newValue) {
-                  // Khi người dùng chọn hãng khác, cập nhật lại biến logic
-                  setState(() {
-                    _selectedBrandId = newValue;
-                  }); 
-                },
-                onSaved: (newValue) {
-                  _selectedBrandId = newValue;
-                },
                 validator: (val) => val == null ? 'Vui lòng chọn Hãng' : null,
               ),
               SizedBox(height: 15),
+
               //2. Row de chon icon
               Row(
                 children: [
@@ -208,25 +251,28 @@ class _AddProductScreenState extends State<AddProductScreen> {
                       IconData(_selectedIconCode, fontFamily: 'MaterialIcons')
                     ),
                   ),
-                  TextButton(
-                    onPressed: () => _showIconPicker(),
-                    child: Text(
-                      "Thay đổi",
-                      style: Theme.of(context).textTheme.bodyLarge,
+                  if (isAdmin) 
+                    TextButton(
+                      onPressed: () => _showIconPicker(),
+                      child: Text(
+                        "Thay đổi",
+                        style: Theme.of(context).textTheme.bodyLarge,
+                      ),
                     ),
-                  ),
                 ],
               ),
               SizedBox(height: 15),
               //3. O nhap ten san pham
               TextFormField(
                 controller: _nameController,
+                enabled: isAdmin,
                 decoration: const InputDecoration(labelText: 'Tên Linh Kiện'),
                 validator: (val) => val!.isEmpty ? 'Không được để trống' : null,
               ),
               SizedBox(height: 15),
               TextFormField(
                 controller: _quantityController,
+                enabled: true,
                 keyboardType: TextInputType.number,
                 decoration: const InputDecoration(labelText: 'Số lượng'),
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
@@ -240,6 +286,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
               //5. O nhap serial number
               TextFormField(
                 controller: _snController,
+                enabled: isAdmin,
                 decoration: const InputDecoration(labelText: 'Số Serial (S/N)'),
                 validator: (val) => val!.isEmpty ? 'Bắt buộc phải có Serial' : null,
               ),
@@ -247,6 +294,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
               //6. O nhap gia
               TextFormField(
                 controller: _priceController,
+                enabled: isAdmin,
                 decoration: const InputDecoration(labelText: 'Giá nhập (VNĐ)'),
                 keyboardType: TextInputType.number,
                 validator: (val) {

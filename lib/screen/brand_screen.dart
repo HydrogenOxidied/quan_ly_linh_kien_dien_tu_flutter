@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:quan_ly_linh_kien_dien_tu_flutter/screen/product_by_brand_screen.dart';
+import 'package:quan_ly_linh_kien_dien_tu_flutter/provider/auth_provider.dart';
+import 'package:quan_ly_linh_kien_dien_tu_flutter/screen/brand_detail_screen.dart';
 import '../provider/brand_provider.dart';
 import '../provider/inventory_provider.dart';
 
@@ -15,6 +16,8 @@ class BrandScreen extends StatelessWidget {
 
       context.read<BrandProvider>().loadBrands();
     });
+
+    final authProvider = context.watch<AuthProvider>();
     
     return Scaffold(
       appBar: AppBar(
@@ -92,11 +95,13 @@ class BrandScreen extends StatelessWidget {
           );
         },
       ),
-      floatingActionButton: FloatingActionButton(
-        heroTag: "btn_brands",
-        onPressed: () => _showAddBrandDialog(context),
-        child:  const Icon(Icons.add_business)
-      ),
+      floatingActionButton: authProvider.isAdmin
+       ? FloatingActionButton(
+          heroTag: "btn_brands",
+          onPressed: () => _showAddBrandDialog(context),
+          child:  const Icon(Icons.add_business)
+        )
+      : null,
     );
   }
 
