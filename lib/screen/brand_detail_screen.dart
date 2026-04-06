@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:quan_ly_linh_kien_dien_tu_flutter/model/brand_model.dart';
-import 'package:quan_ly_linh_kien_dien_tu_flutter/provider/inventory_provider.dart';
-import 'package:quan_ly_linh_kien_dien_tu_flutter/widget/product_tile.dart';
+import '../model/brand_model.dart';
+import '../provider/inventory_provider.dart';
+import '../widget/product_tile.dart';
 
 class ProductByBrandScreen extends StatelessWidget {
   final Brand brand;

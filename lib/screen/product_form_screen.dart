@@ -1,8 +1,8 @@
+import 'package:currency_text_input_formatter/currency_text_input_formatter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
-import 'package:quan_ly_linh_kien_dien_tu_flutter/model/brand_model.dart';
-import 'package:quan_ly_linh_kien_dien_tu_flutter/provider/auth_provider.dart';
+import '../provider/auth_provider.dart';
 import '../model/product_model.dart';
 import '../provider/brand_provider.dart';
 import '../provider/inventory_provider.dart';
@@ -38,7 +38,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
       _quantityController.text = widget.productToEdit!.quantity.toString();
       _selectedIconCode = widget.productToEdit!.iconCode;
       _snController.text = widget.productToEdit!.serialNumber;
-      _priceController.text = widget.productToEdit!.price.toString();
+      _priceController.text = _formatter.formatDouble(widget.productToEdit!.price);
     }
 
     //Load danh sach thuong hieu de hien thi trong dropdown
@@ -49,6 +49,12 @@ class _AddProductScreenState extends State<AddProductScreen> {
       context.read<BrandProvider>().loadBrands();
     });
   }
+
+  final CurrencyTextInputFormatter _formatter = CurrencyTextInputFormatter.currency(
+    name: '',
+    locale: 'vi_VN',
+    decimalDigits: 0,
+  );
 
   void _saveForm() async {
     if(!_formKey.currentState!.validate()) return;
@@ -76,7 +82,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
       name: _nameController.text.trim(),
       quantity: int.tryParse(_quantityController.text) ?? 1,
       serialNumber: _snController.text.trim(),
-      price: double.tryParse(_priceController.text) ?? 0.0,
+      price: _formatter.getUnformattedValue().toDouble(),
     );
 
     bool success = false;
@@ -163,11 +169,6 @@ class _AddProductScreenState extends State<AddProductScreen> {
     _selectedBrandId = widget.productToEdit!.brandId;
     }
 
-    final currentBrand = brandProvider.brands.firstWhere(
-      (b) => b.id == _selectedBrandId,
-      orElse: () => Brand(id: 0, name: "N/A"),
-    );
- 
     return Scaffold(
       appBar: AppBar(
         // Nếu productToEdit khác null thì hiện "Cập nhật", ngược lại hiện "Thêm"
@@ -297,6 +298,10 @@ class _AddProductScreenState extends State<AddProductScreen> {
                 enabled: isAdmin,
                 decoration: const InputDecoration(labelText: 'Giá nhập (VNĐ)'),
                 keyboardType: TextInputType.number,
+                inputFormatters: [
+                  FilteringTextInputFormatter.digitsOnly,
+                  _formatter
+                ],
                 validator: (val) {
                   // 1. Kiểm tra rỗng
                   if (val == null || val.isEmpty) {
@@ -304,21 +309,10 @@ class _AddProductScreenState extends State<AddProductScreen> {
                   }
 
                   // 2. Kiểm tra xem có phải là số hợp lệ không
-                  final price = double.tryParse(val);
-                  if (price == null) {
-                    return 'Vui lòng nhập số hợp lệ (ví dụ: 150000)';
+                  final double price = _formatter.getUnformattedValue().toDouble();
+                  if (price <= 0) {
+                    return 'Giá sản phẩm lớn hơn 0!';
                   }
-
-                  // 3. Kiểm tra giá nhỏ hơn 0 (Yêu cầu của bạn)
-                  if (price < 0) {
-                    return 'Giá sản phẩm không được nhỏ hơn 0';
-                  }
-                  
-                  // 4. (Tùy chọn) Kiểm tra giá bằng 0 nếu bạn muốn bắt buộc phải có giá
-                  if (price == 0) {
-                    return 'Giá sản phẩm phải lớn hơn 0';
-                  }
-
                   return null; // Hợp lệ
                 },
               ),
