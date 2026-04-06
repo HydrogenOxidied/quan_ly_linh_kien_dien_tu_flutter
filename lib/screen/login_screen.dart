@@ -25,7 +25,7 @@ class _LoginScreenState extends State<LoginScreen> {
       );
 
       if(success) {
-        //Dang nhap thanh con -> chuyen sang MainScreen
+        //Dang nhap thanh cong -> chuyen sang MainScreen
         if(mounted) {
           Navigator.pushReplacementNamed(context, '/main');
         }
@@ -70,7 +70,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   controller: _userController,
                   decoration: const InputDecoration(
                     labelText: "Tên đăng nhập",
-                    prefixIcon: Icon(Icons.person),
+                    prefixIcon: Icon(Icons.person, color: Color.fromARGB(187, 96, 165, 255)),
                     border: OutlineInputBorder(),
                   ),
                   validator: (value) => value!.isEmpty ? "Vui lòng nhập tên" : null,
@@ -83,7 +83,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   obscureText: true, //An mat khau
                   decoration: const InputDecoration(
                     labelText: "Mật khẩu",
-                    prefixIcon: Icon(Icons.lock),
+                    prefixIcon: Icon(Icons.lock, color: Color.fromARGB(187, 96, 165, 255)),
                     border: OutlineInputBorder(),
                   ),
                   validator: (value) => value!.length < 4 ? "Mật khẩu quá ngắn!" : null,
@@ -92,10 +92,14 @@ class _LoginScreenState extends State<LoginScreen> {
 
                 //nut dang nhap
                 SizedBox(
+                  height: 53,
                   width: double.infinity,
-                  height: 50,
                   child: ElevatedButton(
                     onPressed: isLoading ? null : _handleLogin,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Theme.of(context).appBarTheme.backgroundColor,
+                      foregroundColor: Theme.of(context).colorScheme.onPrimary,
+                    ),
                     child: isLoading
                       ? const CircularProgressIndicator(color: Colors.white)
                       : const Text("Đăng Nhập"),
@@ -104,9 +108,12 @@ class _LoginScreenState extends State<LoginScreen> {
 
                 TextButton(
                   onPressed: () {
-                    //Navigator.pushNamed(context, '/register');
+                    Navigator.pushNamed(context, '/register');
                   },
-                  child: const Text("Chưa có tài khoản? Đăng ký ngay")
+                  child: const Text(
+                    "Chưa có tài khoản? Đăng ký ngay",
+                    style: TextStyle(fontSize: 14, color: Color.fromARGB(255, 125, 123, 236)),
+                  ),
                 ),
               ],
             ),

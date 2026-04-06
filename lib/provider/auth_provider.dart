@@ -41,6 +41,15 @@ class AuthProvider with ChangeNotifier {
     }
   }
 
+  Future<bool> register(UserModel user) async {
+    _isLoading = true;
+    notifyListeners();
+    bool success = await _authService.signUp(user);
+    _isLoading = false;
+    notifyListeners();
+    return success;
+  }
+
   //Ham xu ly dang xuat
   void logout() {
     _currentUser = null;

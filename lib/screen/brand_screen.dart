@@ -25,9 +25,23 @@ class BrandScreen extends StatelessWidget {
       body: Consumer<BrandProvider>(
         builder: (context, brandProvider, child) {
           if(brandProvider.brands.isEmpty){
-            Icon(Icons.add_business_outlined, size: 80, color: Colors.grey);
-            SizedBox(height: 16);
-            return const Center(child: Text('Chưa có thương hiệu nào'));
+            return Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+               children: [
+                Icon(
+                  Icons.add_business_outlined,
+                  size: 80,
+                  color: const Color.fromARGB(255, 255, 255, 255)
+                  ),
+                  SizedBox(height: 16),
+                  Text(
+                    'Chưa có thương hiệu nào',
+                    style: Theme.of(context).textTheme.bodyMedium
+                  ),
+                ] 
+              ),
+            );
           }
 
           return GridView.builder(

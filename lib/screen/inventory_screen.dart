@@ -109,6 +109,8 @@ class _InventoryScreenState extends State<InventoryScreen> {
             SnackBar(
               content: const Text('Bạn cần thêm Thương hiệu trước khi nhập hàng!'),
               backgroundColor: Colors.orangeAccent,
+              persist: false,
+              duration: Duration(seconds: 5),
               action: SnackBarAction(
                 label: 'THÊM NGAY',
                 textColor: Colors.white,
@@ -136,13 +138,13 @@ class _InventoryScreenState extends State<InventoryScreen> {
   }
 
   Widget _buildEmptyState() {
-    return const Center(
+    return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.inventory_2_outlined, size: 80, color: Colors.grey),
+          Icon(Icons.inventory_2_outlined, size: 80, color: Color.fromARGB(255, 255, 255, 255)),
           SizedBox(height: 16),
-          Text('Chưa có linh kiện nào trong kho', style: TextStyle(fontSize: 18, color: Colors.grey)),
+          Text('Chưa có linh kiện nào trong kho', style: Theme.of(context).textTheme.bodyMedium),
         ],
       ),
     );

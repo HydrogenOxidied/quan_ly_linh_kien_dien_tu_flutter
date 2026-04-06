@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:quan_ly_linh_kien_dien_tu_flutter/provider/auth_provider.dart';
+import 'package:quan_ly_linh_kien_dien_tu_flutter/screen/register_screen.dart';
+import 'package:quan_ly_linh_kien_dien_tu_flutter/screen/setting_screen.dart';
 import '../provider/brand_provider.dart';
 import '../screen/main_screen.dart';
 import '../screen/login_screen.dart';
@@ -20,14 +23,17 @@ void main() {
       providers: [
         ChangeNotifierProvider(create: (_) => InventoryProvider()),
         ChangeNotifierProvider(create: (_) => BrandProvider()),
+        ChangeNotifierProvider(create: (_) => AuthProvider()),
       ],
 
       child:  MaterialApp(
 
+        initialRoute: '/',
         routes: {
           '/': (context) => const LoginScreen(),
           '/main': (context) => const MainScreen(),
-          // '/register': (context) => const RegisterScreen(),
+          '/register': (context) => const RegisterScreen(),
+          '/settings': (context) => const SettingScreen(),
         },
 
         theme: ThemeData(
@@ -169,7 +175,6 @@ void main() {
           ),
          ),
         debugShowCheckedModeBanner: false,
-        home: MainScreen(),
       ),
     )
   );

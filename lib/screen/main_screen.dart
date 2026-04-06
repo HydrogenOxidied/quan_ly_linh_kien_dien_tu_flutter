@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:quan_ly_linh_kien_dien_tu_flutter/screen/setting_screen.dart';
 import 'inventory_screen.dart';
 import 'brand_screen.dart';
 
@@ -13,9 +14,9 @@ class _MainScreenState extends State<MainScreen> {
   int _currentIndex = 0;
 
   final List<Widget> _pages = [
-    const InventoryScreen(),
-    const BrandScreen(),
-    const Center(child: Text('Cài đặt và Báo cáo')), // Placeholder for future settings screen
+    const InventoryScreen(), // man hinh kho linh kien
+    const BrandScreen(), // man hinh cac hang
+    const SettingScreen(), // Man hinh setting
   ];
 
   @override

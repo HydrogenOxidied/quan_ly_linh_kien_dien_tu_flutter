@@ -64,7 +64,7 @@ class DatabaseHelper {
     await db.insert('Users', {
       'id': 'admin_001',
       'username': 'admin',
-      'password': 'admin', // Sau này nhớ thay bằng pass đã hash
+      'password': '1234', // Sau này nhớ thay bằng pass đã hash
       'email': 'admin@gmail.com',
       'fullName': 'Quản trị viên',
       'role': 'admin'
