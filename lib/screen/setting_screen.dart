@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:quan_ly_linh_kien_dien_tu_flutter/provider/auth_provider.dart';
 
-class SettingScreen extends StatelessWidget{
+class SettingScreen extends StatelessWidget {
   const SettingScreen({super.key});
 
   @override
@@ -12,10 +12,7 @@ class SettingScreen extends StatelessWidget{
     final user = authProvider.currentUser;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text("Cài đặt hệ thống"),
-        centerTitle: true,
-      ),
+      appBar: AppBar(title: const Text("Cài đặt hệ thống"), centerTitle: true),
       body: ListView(
         children: [
           //phan 1 header hien thi thong tin user
@@ -45,7 +42,7 @@ class SettingScreen extends StatelessWidget{
                       style: Theme.of(context).textTheme.bodyLarge,
                     ),
                   ],
-                )
+                ),
               ],
             ),
           ),
@@ -53,26 +50,46 @@ class SettingScreen extends StatelessWidget{
 
           //Phan 2 cac tuy chon cai dat
           const ListTile(
-            leading: Icon(Icons.notifications_outlined, color: Color.fromARGB(202, 17, 115, 243)),
+            leading: Icon(
+              Icons.notifications_outlined,
+              color: Color.fromARGB(202, 17, 115, 243),
+            ),
             title: Text("Thông báo"),
-            trailing: Icon(Icons.chevron_right, color: Color.fromARGB(201, 118, 170, 238)),
+            trailing: Icon(
+              Icons.chevron_right,
+              color: Color.fromARGB(201, 118, 170, 238),
+            ),
           ),
           const ListTile(
-            leading: Icon(Icons.security, color: Color.fromARGB(202, 17, 115, 243)),
+            leading: Icon(
+              Icons.security,
+              color: Color.fromARGB(202, 17, 115, 243),
+            ),
             title: Text("Đổi mật khẩu"),
-            trailing: Icon(Icons.chevron_right, color: Color.fromARGB(201, 118, 170, 238)),
+            trailing: Icon(
+              Icons.chevron_right,
+              color: Color.fromARGB(201, 118, 170, 238),
+            ),
           ),
           const ListTile(
-            leading: Icon(Icons.info_outline, color: Color.fromARGB(202, 17, 115, 243)),
+            leading: Icon(
+              Icons.info_outline,
+              color: Color.fromARGB(202, 17, 115, 243),
+            ),
             title: Text("Thông tin ứng dụng"),
-            trailing: Icon(Icons.chevron_right, color: Color.fromARGB(201, 118, 170, 238)),
+            trailing: Icon(
+              Icons.chevron_right,
+              color: Color.fromARGB(201, 118, 170, 238),
+            ),
           ),
 
           const Divider(), //Dau gach ngang phan cach
-
           //phan 3: nut dang xuat
           Padding(
-            padding: const EdgeInsetsGeometry.symmetric(horizontal: 20, vertical: 10),
+            padding: const EdgeInsetsGeometry.symmetric(
+              horizontal: 20,
+              vertical: 10,
+            ),
             child: ElevatedButton(
               onPressed: () => _showLogoutDialog(context),
               style: ElevatedButton.styleFrom(
@@ -81,17 +98,14 @@ class SettingScreen extends StatelessWidget{
                 side: const BorderSide(color: Colors.red),
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10)
+                  borderRadius: BorderRadius.circular(10),
                 ),
                 elevation: 2,
               ),
               child: const Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(
-                    Icons.logout,
-                    color: Colors.red,
-                  ),
+                  Icon(Icons.logout, color: Colors.red),
                   SizedBox(width: 10),
                   Text(
                     "ĐĂNG XUẤT",
@@ -119,7 +133,7 @@ class SettingScreen extends StatelessWidget{
         content: Text(
           "Bạn có chắc chắc muốn đăng xuất không?",
           style: Theme.of(context).textTheme.bodyMedium,
-          ),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
@@ -132,10 +146,10 @@ class SettingScreen extends StatelessWidget{
               //Quay lai man hinh Login va xoa het lich su chuyen trang cu
               Navigator.pushNamedAndRemoveUntil(context, '/', (route) => false);
             },
-            child: const  Text("Đăng xuất", style: TextStyle(color: Colors.red)),
-          )
+            child: const Text("Đăng xuất", style: TextStyle(color: Colors.red)),
+          ),
         ],
-      )
+      ),
     );
   }
 }
