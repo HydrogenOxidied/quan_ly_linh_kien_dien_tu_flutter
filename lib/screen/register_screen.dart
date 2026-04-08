@@ -11,17 +11,17 @@ class RegisterScreen extends StatefulWidget {
 }
 
 class _RegisterScreenState extends State<RegisterScreen> {
-  final _formKey = GlobalKey<FormState>();
-  final _userController = TextEditingController();
-  final _emaiController = TextEditingController();
-  final _fullNameController = TextEditingController();
-  final _passController = TextEditingController();
-  final _confirmPassController = TextEditingController();
+  final _formKey = GlobalKey<FormState>(); // Key quản lý trạng thái của Form (dùng để gọi hàm validate kiểm tra lỗi)
+  final _userController = TextEditingController(); // Biến controller để đọc/ghi dữ liệu chữ từ ô Tên đăng nhập
+  final _emaiController = TextEditingController(); // Biến controller để đọc/ghi dữ liệu chữ từ ô Email
+  final _fullNameController = TextEditingController(); // Biến controller để đọc/ghi dữ liệu chữ từ ô Họ và Tên
+  final _passController = TextEditingController(); // Biến controller để đọc/ghi dữ liệu chữ từ ô Mật khẩu
+  final _confirmPassController = TextEditingController(); // Biến controller để đọc/ghi dữ liệu chữ từ ô Nhập lại Mật khẩu
 
   void _handleRegister() async {
-    if(_formKey.currentState!.validate()) {
+    if (_formKey.currentState!.validate()) {
       //kiem tra khop mat khau
-      if(_passController.text != _confirmPassController.text) {
+      if (_passController.text != _confirmPassController.text) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text("Mật khẩu nhập lại không khớp!")),
         );
@@ -30,7 +30,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
       final authProvider = context.read<AuthProvider>();
 
-      //Tao doi tuong moi 
+      //Tao doi tuong moi
       final newUser = UserModel(
         id: DateTime.now().millisecondsSinceEpoch.toString(),
         username: _userController.text.trim(),
@@ -42,17 +42,29 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
       bool success = await authProvider.register(newUser);
 
-      if(success) {
-        if(mounted) {
+      if (success) {
+        if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text("Đăng ký thành công! Hãy đăng nhập.")),
+            const SnackBar(
+              content: Text(
+                "Đăng ký thành công! Hãy đăng nhập.",
+                style: TextStyle(color: Colors.white),
+              ),
+              backgroundColor: Colors.green,
+            ),
           );
           Navigator.pop(context);
         }
       } else {
-        if(mounted) {
+        if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text("Đăng ký thất bại hoặc Username đã tồn tại!")),
+            SnackBar(
+              content: Text(
+                "Đăng ký thất bại hoặc Username đã tồn tại!",
+                style: TextStyle(color: Colors.white),
+              ),
+              backgroundColor: Colors.red,
+            ),
           );
         }
       }
@@ -71,10 +83,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: Form(
-          key:_formKey,
+          key: _formKey,
           child: Column(
             children: [
-              const Icon(Icons.app_registration_rounded, size: 85, color: Color.fromARGB(187, 96, 165, 255)),
+              const Icon(
+                Icons.app_registration_rounded,
+                size: 85,
+                color: Color.fromARGB(187, 96, 165, 255),
+              ),
               const SizedBox(height: 20),
 
               //username
@@ -82,7 +98,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 controller: _userController,
                 decoration: const InputDecoration(
                   labelText: "Tên đăng nhập",
-                  prefixIcon: Icon(Icons.person, color: Color.fromARGB(187, 96, 165, 255)),
+                  prefixIcon: Icon(
+                    Icons.person,
+                    color: Color.fromARGB(187, 96, 165, 255),
+                  ),
                 ),
                 validator: (val) => val!.isEmpty ? "Không được để trống" : null,
               ),
@@ -92,7 +111,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
               TextFormField(
                 controller: _fullNameController,
                 decoration: const InputDecoration(
-                  labelText: "Họ và tên", prefixIcon: Icon(Icons.badge_rounded, color: Color.fromARGB(187, 96, 165, 255))
+                  labelText: "Họ và tên",
+                  prefixIcon: Icon(
+                    Icons.badge_rounded,
+                    color: Color.fromARGB(187, 96, 165, 255),
+                  ),
                 ),
               ),
               const SizedBox(height: 15),
@@ -101,9 +124,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
               TextFormField(
                 controller: _emaiController,
                 decoration: const InputDecoration(
-                  labelText: "Email", prefixIcon: Icon(Icons.email_rounded, color: Color.fromARGB(187, 96, 165, 255)),
+                  labelText: "Email",
+                  prefixIcon: Icon(
+                    Icons.email_rounded,
+                    color: Color.fromARGB(187, 96, 165, 255),
+                  ),
                 ),
-                validator: (val) => !val!.contains('@') ? "Email không hợp lệ" : null,
+                validator: (val) =>
+                    !val!.contains('@') ? "Email không hợp lệ" : null,
               ),
               const SizedBox(height: 15),
 
@@ -113,9 +141,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 obscureText: true,
                 decoration: InputDecoration(
                   labelText: "Mật khẩu",
-                  prefixIcon: Icon(Icons.lock, color: Color.fromARGB(187, 96, 165, 255)),
+                  prefixIcon: Icon(
+                    Icons.lock,
+                    color: Color.fromARGB(187, 96, 165, 255),
+                  ),
                 ),
-                validator:  (val) => val!.length < 4 ? "mật khẩu quá ngắn" : null,
+                validator: (val) =>
+                    val!.length < 4 ? "mật khẩu quá ngắn" : null,
               ),
               const SizedBox(height: 15),
 
@@ -125,9 +157,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 obscureText: true,
                 decoration: InputDecoration(
                   labelText: "Nhập lại Mật khẩu",
-                  prefixIcon: Icon(Icons.lock_reset, color: Color.fromARGB(187, 96, 165, 255)),
+                  prefixIcon: Icon(
+                    Icons.lock_reset,
+                    color: Color.fromARGB(187, 96, 165, 255),
+                  ),
                 ),
-                validator:  (val) => val!.isEmpty ? "Vui lòng xác nhận lại"  : null,
+                validator: (val) =>
+                    val!.isEmpty ? "Vui lòng xác nhận lại" : null,
               ),
               const SizedBox(height: 30),
 
@@ -137,14 +173,25 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 height: 50,
                 child: ElevatedButton(
                   onPressed: isLoading ? null : _handleRegister,
-                  style: ElevatedButton.styleFrom(backgroundColor: Theme.of(context).appBarTheme.backgroundColor),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Theme.of(
+                      context,
+                    ).appBarTheme.backgroundColor,
+                  ),
                   child: isLoading
-                    ? const CircularProgressIndicator(color: Colors.white)
-                    : const Text("ĐĂNG KÝ NGAY", style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color.fromARGB(255, 17, 115, 243))),
+                      ? const CircularProgressIndicator(color: Colors.white)
+                      : const Text(
+                          "ĐĂNG KÝ NGAY",
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: Color.fromARGB(255, 17, 115, 243),
+                          ),
+                        ),
                 ),
-              )
+              ),
             ],
-          )
+          ),
         ),
       ),
     );

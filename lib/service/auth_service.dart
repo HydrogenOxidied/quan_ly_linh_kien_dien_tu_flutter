@@ -49,4 +49,21 @@ class AuthService {
       return false;
     }
   }
+
+  // 3. Đổi mật khẩu
+  Future<bool> updatePassword(String userId, String newPassword) async {
+    try {
+      final db = await _dbHelper.database;
+      int count = await db.update(
+        'Users',
+        {'password': newPassword},
+        where: 'id = ?',
+        whereArgs: [userId],
+      );
+      return count > 0;
+    } catch (e) {
+      debugPrint("Lỗi Đổi mật khẩu: $e");
+      return false;
+    }
+  }
 }

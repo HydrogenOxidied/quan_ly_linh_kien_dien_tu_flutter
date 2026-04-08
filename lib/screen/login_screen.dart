@@ -10,9 +10,9 @@ class LoginScreen extends StatefulWidget{
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  final _formKey = GlobalKey<FormState>();
-  final _userController = TextEditingController();
-  final _passController = TextEditingController();
+  final _formKey = GlobalKey<FormState>(); // Key quản lý trạng thái của khối Form (dùng để kích hoạt báo đỏ nếu người dùng nhập sai/thiếu)
+  final _userController = TextEditingController(); // Bộ đọc/ghi dữ liệu từ ô nhập Tên đăng nhập
+  final _passController = TextEditingController(); // Bộ đọc/ghi dữ liệu từ ô nhập Mật khẩu
 
   void _handleLogin() async {
     if(_formKey.currentState!.validate()) {

@@ -24,7 +24,7 @@ class Product {
 
   Map<String, dynamic> toMap() {
     return {
-      if(id != null) 'id':id,
+      if (id != null) 'id': id,
       'icon_code': iconCode,
       'brand_id': brandId,
       'name': name,
@@ -33,7 +33,7 @@ class Product {
       'price': price,
     };
   }
- 
+
   factory Product.fromMap(Map<String, dynamic> json) => Product(
     id: json['id'],
     iconCode: json['icon_code'] ?? 0xe3ef,

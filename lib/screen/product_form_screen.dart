@@ -187,32 +187,12 @@ class _AddProductScreenState extends State<AddProductScreen> {
               //1.Dropdown de chon thuong hieu
               DropdownButtonFormField<int>(
                 initialValue: _selectedBrandId,
-                decoration: InputDecoration(
-                  labelText: 'Chọn Hãng',
-                  // 1. Viền khi Admin dùng (Sáng màu)
-                  enabledBorder: OutlineInputBorder(
-                    borderSide: BorderSide(color: Color.fromARGB(255, 1, 32, 145), width: 2),
-                  ),
-                  // 2. VIỀN NGOÀI KHI USER DÙNG (Bị khóa)
-                  // Đây là phần bạn cần để giống TextField disable ở ảnh b8d740
-                  disabledBorder:  OutlineInputBorder(
-                    borderSide: BorderSide(color: Color.fromARGB(255, 5, 17, 32), width: 2),
-                  ),
-                  filled: !isAdmin,
-                  fillColor: isAdmin ? null : Colors.black26,
-                ),
+                decoration: const InputDecoration(labelText: 'Chọn Hãng'),
 
-                // PHẦN QUAN TRỌNG: Ép kiểu chữ hiển thị
+                // Sử dụng text mặc định để hệ thống tự động đổi màu khi disabled (xám mờ) thay vì hardcode
                 selectedItemBuilder: (BuildContext context) {
                   return brandProvider.brands.map((brand) {
-                    return Text(
-                      brand.name,
-                      style: TextStyle(
-                        // Nếu là User (!isAdmin), ép màu xám mờ giống TextField
-                        color: isAdmin ? Colors.white : Colors.grey.shade600, 
-                        fontSize: 16,
-                      ),
-                    );
+                    return Text(brand.name);
                   }).toList();
                 },
 
@@ -230,10 +210,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
                 items: brandProvider.brands.map((brand) {
                   return DropdownMenuItem<int>(
                     value: brand.id,
-                    child: Text(
-                      brand.name,
-                      style: Theme.of(context).textTheme.bodyLarge,
-                    ),
+                    child: Text(brand.name),
                   );
                 }).toList(),
 

@@ -12,7 +12,7 @@ class AuthProvider with ChangeNotifier {
   //Getter de cac man hinh UI truy cap du lien
   UserModel? get currentUser => _currentUser;
   bool get isLoggedIn => _currentUser != null;
-   //bien check nhanh co phai admin khong
+  //bien check nhanh co phai admin khong
   bool get isAdmin => _currentUser?.role == 'admin';
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
@@ -24,18 +24,57 @@ class AuthProvider with ChangeNotifier {
 
     try {
       //Goi service de kiem tra DB
-      final user = await _authService.signIn(username,password);
+      final user = await _authService.signIn(username, password);
 
-      if(user != null) {
+      if (user != null) {
         _currentUser = user;
         _setLoading(false);
         notifyListeners();
         return true;
-      }else{
+      } else {
         _errorMessage = "Sai tên đăng nhập hoặc mật khẩu!";
         _setLoading(false);
         return false;
       }
+    } catch (e) {
+      _errorMessage = "Lỗi kết nối hệ thống!";
+      _setLoading(false);
+      return false;
+    }
+  }
+
+  Future<bool> changePassword(String oldPassword, String newPassword) async {
+    if (_currentUser == null) return false;
+    _setLoading(true);
+    _errorMessage = null;
+
+    try {
+      // 1. Kiểm tra mật khẩu cũ bằng cách mô phỏng đăng nhập lại
+      final user = await _authService.signIn(_currentUser!.username, oldPassword);
+      if (user == null) {
+        _errorMessage = "Mật khẩu cũ không chính xác!";
+        _setLoading(false);
+        return false;
+      }
+      
+      // 2. Cập nhật mật khẩu mới
+      bool success = await _authService.updatePassword(_currentUser!.id, newPassword);
+      if (!success) {
+        _errorMessage = "Lỗi khi cập nhật mật khẩu mới!";
+      } else {
+        // Cập nhật state nội bộ
+        _currentUser = UserModel(
+          id: _currentUser!.id,
+          username: _currentUser!.username,
+          password: newPassword,
+          email: _currentUser!.email,
+          fullName: _currentUser!.fullName,
+          role: _currentUser!.role,
+        );
+      }
+      
+      _setLoading(false);
+      return success;
     } catch (e) {
       _errorMessage = "Lỗi kết nối hệ thống!";
       _setLoading(false);

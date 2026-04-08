@@ -1,6 +1,8 @@
+import 'package:app_settings/app_settings.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:quan_ly_linh_kien_dien_tu_flutter/provider/auth_provider.dart';
+import 'change_password_screen.dart';
 
 class SettingScreen extends StatelessWidget {
   const SettingScreen({super.key});
@@ -49,27 +51,38 @@ class SettingScreen extends StatelessWidget {
           const SizedBox(height: 10),
 
           //Phan 2 cac tuy chon cai dat
-          const ListTile(
-            leading: Icon(
+          ListTile(
+            leading: const Icon(
               Icons.notifications_outlined,
               color: Color.fromARGB(202, 17, 115, 243),
             ),
-            title: Text("Thông báo"),
-            trailing: Icon(
+            title: const Text("Thông báo"),
+            trailing: const Icon(
               Icons.chevron_right,
               color: Color.fromARGB(201, 118, 170, 238),
             ),
+            onTap: () {
+              AppSettings.openAppSettings(type: AppSettingsType.notification);
+            },
           ),
-          const ListTile(
-            leading: Icon(
+          ListTile(
+            leading: const Icon(
               Icons.security,
               color: Color.fromARGB(202, 17, 115, 243),
             ),
-            title: Text("Đổi mật khẩu"),
-            trailing: Icon(
+            title: const Text("Đổi mật khẩu"),
+            trailing: const Icon(
               Icons.chevron_right,
               color: Color.fromARGB(201, 118, 170, 238),
             ),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const ChangePasswordScreen(),
+                ),
+              );
+            },
           ),
           const ListTile(
             leading: Icon(
